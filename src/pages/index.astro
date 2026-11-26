@@ -1,0 +1,21 @@
+---
+/**
+ * Homepage (Arabic) — front-page.php at the root.
+ */
+import Base from '../layouts/Base.astro';
+import HomeView from '../components/HomeView.astro';
+import { makeCtx } from '../lib/ctx';
+
+const lang = 'ar' as const;
+const current = '/';
+const ctx = makeCtx(lang, current);
+---
+
+<Base
+  lang={lang}
+  current={current}
+  description={ctx.siteTagline}
+  preloadHero={true}
+>
+  <HomeView ctx={ctx} />
+</Base>

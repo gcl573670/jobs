@@ -1,0 +1,71 @@
+---
+/**
+ * Contact form — autojobs_contact_form_shortcode().
+ * Submits to /api/contact (Cloudflare Pages Function).
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+
+interface Props {
+  ctx: Ctx;
+}
+
+const { ctx } = Astro.props;
+const { t } = ctx;
+---
+
+<form class="autojobs-contact-form" id="autojobs-contact-form" data-autojobs-contact novalidate>
+  <div class="autojobs-field-row">
+    <p class="autojobs-field">
+      <label for="autojobs-contact-name">{t('contact_name')} <span aria-hidden="true">*</span></label>
+      <input
+        type="text"
+        id="autojobs-contact-name"
+        name="name"
+        required
+        autocomplete="name"
+        placeholder={t('contact_name_ph')}
+      />
+    </p>
+    <p class="autojobs-field">
+      <label for="autojobs-contact-email">{t('contact_email')} <span aria-hidden="true">*</span></label>
+      <input
+        type="email"
+        id="autojobs-contact-email"
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="name@example.com"
+        dir="ltr"
+      />
+    </p>
+  </div>
+
+  <p class="autojobs-field">
+    <label for="autojobs-contact-subject">{t('contact_subject')}</label>
+    <input type="text" id="autojobs-contact-subject" name="subject" placeholder={t('contact_subject_ph')} />
+  </p>
+
+  <p class="autojobs-field">
+    <label for="autojobs-contact-message">{t('contact_message')} <span aria-hidden="true">*</span></label>
+    <textarea
+      id="autojobs-contact-message"
+      name="message"
+      rows="6"
+      required
+      placeholder={t('contact_message_ph')}></textarea>
+  </p>
+
+  <p class="autojobs-hp" aria-hidden="true">
+    <label for="autojobs-website">{t('contact_spam')}</label>
+    <input type="text" id="autojobs-website" name="website" tabindex="-1" autocomplete="off" />
+  </p>
+
+  <p class="autojobs-field autojobs-field--submit">
+    <button type="submit" class="autojobs-btn autojobs-btn--primary">
+      <Icon name="mail" size={18} />
+      <span>{t('send_message')}</span>
+    </button>
+    <span class="autojobs-contact-form__status" role="status" aria-live="polite"></span>
+  </p>
+</form>

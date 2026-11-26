@@ -1,0 +1,30 @@
+---
+/**
+ * Job type archive (English) — mirror under /en/job-type/.
+ */
+import Base from '../../../layouts/Base.astro';
+import ArchiveView from '../../../components/ArchiveView.astro';
+import { makeCtx } from '../../../lib/ctx';
+import { jobTypes, type Term } from '../../../data/terms';
+
+export function getStaticPaths() {
+  return jobTypes.map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}
+
+const { term } = Astro.props as { term: Term };
+const lang = 'en' as const;
+const current = `/job-type/${term.slug}/`; // canonical in Arabic form
+const ctx = makeCtx(lang, current);
+const title = term.en;
+const description = ctx.tf('archive_term_text', title);
+---
+
+<Base lang={lang} current={current} title={title} description={description}>
+  <ArchiveView
+    ctx={ctx}
+    title={title}
+    description={description}
+    items={[{ label: ctx.t('nav_home'), url: '/en/' }, { label: title }]}
+    selected={{ job_type: term.slug }}
+  />
+</Base>

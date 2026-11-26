@@ -1,0 +1,85 @@
+---
+/**
+ * Site footer — ported 1:1 from footer.php.
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { legalLabels, site } from '../data/site';
+import { jobCategories } from '../data/terms';
+
+interface Props {
+  ctx: Ctx;
+}
+
+const { ctx } = Astro.props;
+const { lang, t } = ctx;
+
+const homePath = lang === 'ar' ? '/' : '/en/';
+const jobsPath = ctx.u('/jobs/');
+const blogPath = ctx.u('/blog/');
+const searchPath = ctx.u('/search/');
+
+const categories = jobCategories.slice(0, 6);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="autojobs-footer">
+  <div class="autojobs-container">
+    <div class="autojobs-footer__grid">
+      <div class="autojobs-footer__col autojobs-footer__col--brand">
+        <a class="autojobs-brand__link" href={homePath} rel="home">
+          <span class="autojobs-brand__mark" aria-hidden="true"><Icon name="briefcase" size={22} /></span>
+          <span class="autojobs-brand__text">
+            <span class="autojobs-brand__name">{ctx.siteName}</span>
+          </span>
+        </a>
+        <p class="autojobs-footer__about">{t('footer_about')}</p>
+        <a class="autojobs-footer__email" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={17} />
+          <span>{site.email}</span>
+        </a>
+      </div>
+
+      <div class="autojobs-footer__col">
+        <h2 class="autojobs-footer__title">{t('quick_links')}</h2>
+        <ul class="autojobs-footer__list">
+          <li><a href={jobsPath}>{t('all_jobs')}</a></li>
+          <li><a href={blogPath}>{t('nav_blog')}</a></li>
+          <li><a href={ctx.legal('about')}>{t('nav_about')}</a></li>
+          <li><a href={searchPath}>{t('search_site')}</a></li>
+        </ul>
+      </div>
+
+      <div class="autojobs-footer__col">
+        <h2 class="autojobs-footer__title">{t('categories')}</h2>
+        <ul class="autojobs-footer__list">
+          {
+            categories.map((term) => (
+              <li>
+                <a href={ctx.u(`/job-category/${term.slug}/`)}>{lang === 'ar' ? term.ar : term.en}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="autojobs-footer__col">
+        <h2 class="autojobs-footer__title">{t('site_links')}</h2>
+        <ul class="autojobs-footer__list">
+          {
+            legalLabels.map((page) => (
+              <li>
+                <a href={ctx.legal(page.key)}>{lang === 'ar' ? page.ar : page.en}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="autojobs-footer__bottom">
+      <p>{ctx.tf('all_rights', currentYear, ctx.siteName)}</p>
+      <p class="autojobs-footer__note">{t('footer_note')}</p>
+    </div>
+  </div>
+</footer>

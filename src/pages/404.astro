@@ -1,0 +1,61 @@
+---
+/**
+ * 404 — 404.php (Cloudflare Pages serves /404.html for every language).
+ */
+import Base from '../layouts/Base.astro';
+import SearchForm from '../components/SearchForm.astro';
+import JobCard from '../components/JobCard.astro';
+import Icon from '../components/Icon.astro';
+import { makeCtx } from '../lib/ctx';
+import { liveJobs } from '../lib/jobs';
+
+const lang = 'ar' as const;
+const current = '/404/';
+const ctx = makeCtx(lang, current);
+// There is no /en/404/ page — the language switch and hreflang pair point at
+// the two homepages instead (Cloudflare serves this file for every language).
+const hreflang = { ar: '/', en: '/en/' };
+const switchUrl = '/en/';
+
+const latest = liveJobs().slice(0, 3);
+---
+
+<Base lang={lang} current={current} title={ctx.t('page_not_found')} description={ctx.t('not_found_text')} hreflang={hreflang} switchUrl={switchUrl} noindex={true}>
+  <div class="autojobs-container autojobs-404">
+    <div class="autojobs-404__inner">
+      <span class="autojobs-404__code" aria-hidden="true">404</span>
+      <h1 class="autojobs-404__title">{ctx.t('not_found_title')}</h1>
+      <p class="autojobs-404__text">{ctx.t('not_found_text')}</p>
+
+      <div class="autojobs-404__search">
+        <SearchForm ctx={ctx} idSuffix="404" />
+      </div>
+
+      <a class="autojobs-btn autojobs-btn--primary" href="/jobs/">
+        {ctx.t('view_all_jobs_btn')}
+        <Icon name="arrow-left" size={17} />
+      </a>
+    </div>
+
+    {
+      latest.length > 0 && (
+        <section class="autojobs-section autojobs-404__latest">
+          <header class="autojobs-section__head">
+            <div>
+              <h2 class="autojobs-section__title">{ctx.t('latest_jobs')}</h2>
+            </div>
+            <a class="autojobs-section__more" href="/jobs/">
+              {ctx.t('view_all_jobs')}
+              <Icon name="arrow-left" size={16} />
+            </a>
+          </header>
+          <div class="autojobs-grid">
+            {latest.map((job) => (
+              <JobCard ctx={ctx} job={job} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

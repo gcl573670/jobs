@@ -1,0 +1,339 @@
+---
+/**
+ * Homepage sections — front-page.php.
+ * Every section is populated from live data and honours the theme options.
+ */
+import Icon from './Icon.astro';
+import FilterBar from './FilterBar.astro';
+import JobCard from './JobCard.astro';
+import Sidebar from './Sidebar.astro';
+import TipCard from './TipCard.astro';
+import type { Ctx } from '../lib/ctx';
+import { categoryIcons, options } from '../data/site';
+import { jobCategories, jobLocations } from '../data/terms';
+import { featuredJobs, liveJobs, topCompanies } from '../lib/jobs';
+import { allArticles } from '../lib/articles';
+import { timeSince } from '../lib/dates';
+import rawFeeds from '../data/feeds.json';
+
+interface Props {
+  ctx: Ctx;
+}
+
+const { ctx } = Astro.props;
+const { lang, t, tf } = ctx;
+
+const jobs = liveJobs();
+const jobsTotal = jobs.length;
+const categories = jobCategories;
+const locations = jobLocations;
+
+const featured = options.showFeatured ? featuredJobs(3) : [];
+const perPage = options.jobsPerPage;
+const maxPages = Math.max(1, Math.ceil(jobs.length / perPage));
+
+/* Employer strip: companies not coming from the RSS feeds, most jobs first. */
+const feedNames = (rawFeeds as Array<{ name: string }>).map((feed) => feed.name.trim().toLowerCase());
+const companies = topCompanies(8).filter((company) => !feedNames.includes(company.name.trim().toLowerCase()));
+
+const tips = options.showTips
+  ? [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, options.blogCount)
+  : [];
+
+const sourceNames = (rawFeeds as Array<{ name: string }>)
+  .map((feed) => feed.name)
+  .slice(0, 6);
+
+const buildTime = Date.now();
+const jobsPath = ctx.u('/jobs/');
+const blogPath = ctx.u('/blog/');
+
+const initials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+
+const steps = [
+  { num: '01', icon: 'search', title: t('step1_title'), text: t('step1_text') },
+  { num: '02', icon: 'sliders', title: t('step2_title'), text: t('step2_text') },
+  { num: '03', icon: 'shield', title: t('step3_title'), text: t('step3_text') },
+];
+---
+
+{
+  options.showHero && (
+    <section class="autojobs-hero">
+      <div class="autojobs-hero__bg" aria-hidden="true" />
+      <div class="autojobs-container autojobs-hero__inner">
+        <div class="autojobs-hero__content">
+          <span class="autojobs-hero__badge">
+            <Icon name="sparkles" size={15} />
+            <span>{t('hero_badge')}</span>
+          </span>
+
+          <h1 class="autojobs-hero__title">{t('hero_title')}</h1>
+          <p class="autojobs-hero__subtitle">{t('hero_subtitle')}</p>
+
+          <span class="autojobs-hero__count">
+            <Icon name="briefcase" size={16} />
+            <span>{tf('hero_count_badge', jobsTotal)}</span>
+          </span>
+
+          <span class="autojobs-hero__updated">
+            <Icon name="refresh" size={14} />
+            <span>{tf('last_update', timeSince(buildTime, lang))}</span>
+          </span>
+        </div>
+
+        <div class="autojobs-hero__search">
+          <FilterBar ctx={ctx} />
+        </div>
+
+        {options.showHeroStats && (
+          <ul class="autojobs-hero__stats">
+            <li>
+              <strong>{jobsTotal}</strong>
+              <span>{t('hero_stat_jobs')}</span>
+            </li>
+            <li>
+              <strong>{categories.length}</strong>
+              <span>{t('hero_stat_categories')}</span>
+            </li>
+            <li>
+              <strong>{locations.length}</strong>
+              <span>{t('hero_stat_countries')}</span>
+            </li>
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
+{options.ads.belowHero && <div class="autojobs-container autojobs-ad-wrap" set:html={options.ads.belowHero} />}
+
+{
+  options.showCategories && (
+    <section class="autojobs-section autojobs-section--categories">
+      <div class="autojobs-container">
+        <header class="autojobs-section__head autojobs-section__head--center">
+          <div>
+            <h2 class="autojobs-section__title">{t('explore_categories')}</h2>
+            <p class="autojobs-section__sub">{t('explore_categories_sub')}</p>
+          </div>
+        </header>
+
+        <div class="autojobs-cat-grid">
+          {categories.map((term) => (
+            <a class="autojobs-cat-card" href={ctx.u(`/job-category/${term.slug}/`)}>
+              <span class="autojobs-cat-card__icon">
+                <Icon name={categoryIcons[term.slug] ?? 'tag'} size={24} />
+              </span>
+              <span class="autojobs-cat-card__name">{lang === 'ar' ? term.ar : term.en}</span>
+              <span class="autojobs-cat-card__count">
+                {tf('category_jobs_count', jobs.filter((job) => job.category === term.slug).length)}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showFeatured && featured.length > 0 && (
+    <section class="autojobs-section autojobs-section--featured">
+      <div class="autojobs-container">
+        <header class="autojobs-section__head">
+          <div>
+            <h2 class="autojobs-section__title">{t('featured_jobs')}</h2>
+            <p class="autojobs-section__sub">{t('featured_jobs_sub')}</p>
+          </div>
+          <a class="autojobs-section__more" href={jobsPath}>
+            {t('view_all_jobs')}
+            <Icon name="arrow-left" size={16} />
+          </a>
+        </header>
+
+        <div class="autojobs-grid autojobs-grid--featured">
+          {featured.map((job) => (
+            <JobCard ctx={ctx} job={job} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showCompanies && companies.length > 0 && (
+    <section class="autojobs-section autojobs-section--companies">
+      <div class="autojobs-container">
+        <header class="autojobs-section__head">
+          <div>
+            <h2 class="autojobs-section__title">{t('companies_hiring')}</h2>
+            <p class="autojobs-section__sub">{t('companies_hiring_sub')}</p>
+          </div>
+        </header>
+
+        <div class={`autojobs-companies${companies.length <= 6 ? ' autojobs-companies--few' : ''}`}>
+          {companies.map((company) => (
+            <a class="autojobs-company" href={`${jobsPath}?s=${encodeURIComponent(lang === 'ar' ? company.name : company.nameEn)}`}>
+              <span class="autojobs-company__logo">
+                <span aria-hidden="true">{initials(lang === 'ar' ? company.name : company.nameEn)}</span>
+              </span>
+              <span class="autojobs-company__body">
+                <strong class="autojobs-company__name">{lang === 'ar' ? company.name : company.nameEn}</strong>
+                <span class="autojobs-company__count">{tf('category_jobs_count', company.count)}</span>
+              </span>
+              <Icon name="arrow-left" size={16} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showLatest && (
+    <section class="autojobs-section autojobs-section--latest" id="autojobs-latest">
+      <div class="autojobs-container">
+        <div class="autojobs-with-sidebar">
+          <div class="autojobs-with-sidebar__main">
+            <header class="autojobs-section__head">
+              <div>
+                <h2 class="autojobs-section__title">{t('latest_jobs')}</h2>
+                <p class="autojobs-section__sub">{t('latest_jobs_sub')}</p>
+              </div>
+            </header>
+
+            {sourceNames.length > 0 && (
+              <div class="autojobs-sources">
+                <span class="autojobs-sources__label">
+                  <Icon name="shield" size={14} />
+                  {t('trusted_sources')}
+                </span>
+                {sourceNames.map((name) => (
+                  <span class="autojobs-sources__chip">{name}</span>
+                ))}
+              </div>
+            )}
+
+            <p class="autojobs-results-count" data-autojobs-count aria-live="polite">
+              {tf('showing_x_of_y', Math.min(perPage, jobsTotal), jobsTotal)}
+            </p>
+
+            <div class="autojobs-grid" data-autojobs-results>
+              {jobs.map((job) => (
+                <JobCard ctx={ctx} job={job} filterable />
+              ))}
+
+              <div class="autojobs-empty" data-autojobs-empty hidden>
+                <span class="autojobs-empty__icon"><Icon name="briefcase" size={30} /></span>
+                <h3 class="autojobs-empty__title">{t('no_jobs_title')}</h3>
+                <p class="autojobs-empty__text">{t('no_jobs_text')}</p>
+                <button type="button" class="autojobs-btn autojobs-btn--ghost" data-autojobs-reset-inline>
+                  {t('view_all_jobs_btn')}
+                </button>
+              </div>
+            </div>
+
+            {maxPages > 1 && (
+              <div class="autojobs-loadmore">
+                <button
+                  type="button"
+                  class="autojobs-btn autojobs-btn--outline autojobs-btn--lg"
+                  data-autojobs-more
+                  data-max={maxPages}
+                >
+                  <Icon name="refresh" size={18} />
+                  <span data-autojobs-more-label>{t('load_more')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <Sidebar ctx={ctx} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showTips && tips.length > 0 && (
+    <section class="autojobs-section autojobs-section--tips">
+      <div class="autojobs-container">
+        <header class="autojobs-section__head">
+          <div>
+            <h2 class="autojobs-section__title">{t('career_advice')}</h2>
+            <p class="autojobs-section__sub">{t('career_advice_sub')}</p>
+          </div>
+          <a class="autojobs-section__more" href={blogPath}>
+            {t('all_articles')}
+            <Icon name="arrow-left" size={16} />
+          </a>
+        </header>
+
+        <div class="autojobs-tips-grid">
+          {tips.map((article) => (
+            <TipCard ctx={ctx} article={article} level={3} words={18} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showSteps && (
+    <section class="autojobs-section autojobs-section--steps">
+      <div class="autojobs-container">
+        <header class="autojobs-section__head autojobs-section__head--center">
+          <div>
+            <h2 class="autojobs-section__title">{t('how_it_works')}</h2>
+            <p class="autojobs-section__sub">{t('how_it_works_sub')}</p>
+          </div>
+        </header>
+
+        <div class="autojobs-steps">
+          {steps.map((step) => (
+            <div class="autojobs-step">
+              <span class="autojobs-step__num" aria-hidden="true">{step.num}</span>
+              <span class="autojobs-step__icon">
+                <Icon name={step.icon} size={26} />
+              </span>
+              <h3 class="autojobs-step__title">{step.title}</h3>
+              <p class="autojobs-step__text">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  options.showCta && (
+    <section class="autojobs-cta">
+      <div class="autojobs-container">
+        <div class="autojobs-cta__box">
+          <div class="autojobs-cta__content">
+            <h2 class="autojobs-cta__title">{t('cta_title')}</h2>
+            <p class="autojobs-cta__text">{t('cta_text')}</p>
+          </div>
+          <a class="autojobs-btn autojobs-btn--light autojobs-btn--lg" href={jobsPath}>
+            <span>{t('start_browsing')}</span>
+            <Icon name="arrow-left" size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}

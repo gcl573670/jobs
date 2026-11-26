@@ -1,0 +1,34 @@
+---
+/**
+ * Job-alerts subscribe form — used by the sidebar widget and the homepage CTA.
+ * Submits to /api/subscribe (Cloudflare Pages Function).
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+
+interface Props {
+  ctx: Ctx;
+  idSuffix?: string;
+}
+
+const { ctx, idSuffix = 'sidebar' } = Astro.props;
+const { t } = ctx;
+const inputId = `autojobs-alert-email-${idSuffix}`;
+---
+
+<form class="autojobs-alerts-form" data-autojobs-alerts novalidate>
+  <label class="autojobs-screen-reader-text" for={inputId}>{t('contact_email')}</label>
+  <input
+    type="email"
+    id={inputId}
+    name="email"
+    required
+    placeholder={t('email_placeholder')}
+    autocomplete="email"
+  />
+  <button type="submit" class="autojobs-btn autojobs-btn--primary autojobs-btn--block">
+    <Icon name="bell" size={16} />
+    <span data-autojobs-alert-label>{t('subscribe')}</span>
+  </button>
+  <span class="autojobs-alerts-form__status" role="status" aria-live="polite"></span>
+</form>

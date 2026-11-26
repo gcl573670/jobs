@@ -1,0 +1,56 @@
+---
+/**
+ * Blog index — index.php (Arabic).
+ */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import TipCard from '../../components/TipCard.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { makeCtx } from '../../lib/ctx';
+import { allArticles } from '../../lib/articles';
+
+const lang = 'ar' as const;
+const current = '/blog/';
+const ctx = makeCtx(lang, current);
+
+const articles = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime());
+---
+
+<Base lang={lang} current={current} title={ctx.t('nav_blog')} description={ctx.t('career_advice_sub')}>
+  <div class="autojobs-page-head">
+    <div class="autojobs-container">
+      <Breadcrumbs ctx={ctx} items={[
+        { label: ctx.t('nav_home'), url: '/' },
+        { label: ctx.t('nav_blog') },
+      ]} />
+      <h1 class="autojobs-page-head__title">{ctx.t('nav_blog')}</h1>
+      <p class="autojobs-page-head__text">{ctx.t('career_advice_sub')}</p>
+    </div>
+  </div>
+
+  <div class="autojobs-container autojobs-archive">
+    <div class="autojobs-with-sidebar">
+      <div class="autojobs-with-sidebar__main">
+        {
+          articles.length > 0 ? (
+            <div class="autojobs-tips-grid autojobs-tips-grid--wide">
+              {articles.map((article) => (
+                <TipCard ctx={ctx} article={article} level={2} words={22} />
+              ))}
+            </div>
+          ) : (
+            <div class="autojobs-empty">
+              <span class="autojobs-empty__icon">
+                <svg class="autojobs-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.7 8l4.5 1.7-4.5 1.7L12 16l-1.7-4.6L5.8 9.7 10.3 8Z" /></svg>
+              </span>
+              <h2 class="autojobs-empty__title">{ctx.t('search_title')}</h2>
+              <p class="autojobs-empty__text">{ctx.t('career_advice_sub')}</p>
+            </div>
+          )
+        }
+      </div>
+
+      <Sidebar ctx={ctx} />
+    </div>
+  </div>
+</Base>

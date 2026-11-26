@@ -1,0 +1,198 @@
+---
+/**
+ * Base HTML shell — ported from header.php + footer.php.
+ */
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { fmt, t, type Lang } from '../data/i18n';
+import { options, site, siteName, siteTagline, type LegalKey } from '../data/site';
+import { makeCtx, alternatePaths } from '../lib/ctx';
+import { absUrl, siteGraph } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+  /** Canonical (Arabic-form) path of this page, e.g. `/jobs/`. */
+  current: string;
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  legalKey?: LegalKey;
+  /** Extra JSON-LD script tags. */
+  jsonLd?: string[];
+  /** Override the hreflang pair (used by the 404 page). */
+  hreflang?: { ar: string; en: string };
+  /** Add <meta name="robots" content="noindex"> (404 page). */
+  noindex?: boolean;
+  /** Override the language-switch target (404 page → /en/). */
+  switchUrl?: string;
+  /** Preload the hero background (front page only). */
+  preloadHero?: boolean;
+}
+
+const {
+  lang,
+  current,
+  title,
+  description,
+  bodyClass = '',
+  legalKey,
+  jsonLd = [],
+  preloadHero = false,
+} = Astro.props;
+
+const ctx = makeCtx(lang, current, legalKey);
+if (Astro.props.switchUrl) {
+  ctx.switchUrl = Astro.props.switchUrl;
+}
+const alt = Astro.props.hreflang ?? alternatePaths(current, legalKey);
+
+const pageTitle = title
+  ? `${title} – ${ctx.siteName}`
+  : `${ctx.siteName} – ${ctx.siteTagline}`;
+const metaDescription = description ?? ctx.siteTagline;
+
+const fontsUrl =
+  lang === 'en'
+    ? 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap';
+
+const bodyClasses = ['autojobs-body', `autojobs-lang-${lang}`, bodyClass]
+  .filter(Boolean)
+  .join(' ');
+
+const homeUrl = absUrl('/');
+const jobsUrl = absUrl('/jobs/');
+
+/** Localized strings consumed by assets/js/main.js. */
+const jsStrings = {
+  loadMore: t('load_more', lang),
+  error: lang === 'ar' ? 'حدث خطأ في الاتصال. حاول مرة أخرى.' : 'A connection error occurred. Please try again.',
+  copied: t('copied', lang),
+  copyLink: t('copy_link', lang),
+  sending: t('sending', lang),
+  sendError: t('contact_error', lang),
+  contactSuccess: t('contact_success', lang),
+  subscribing: t('subscribing', lang),
+  subscribed: t('subscribed', lang),
+  invalidEmail: t('invalid_email', lang),
+  subscribeError: t('subscribe_error', lang),
+  subscribe: t('subscribe', lang),
+  showingXOfY: t('showing_x_of_y', lang),
+  searchFound: t('search_found', lang),
+  noJobsTitle: t('no_jobs_title', lang),
+  noJobsText: t('no_jobs_text', lang),
+  viewAllJobsBtn: t('view_all_jobs_btn', lang),
+  reset: t('reset', lang),
+  search: t('search', lang),
+  noResultsTitle: t('search_no_jobs', lang),
+};
+
+const config = {
+  lang,
+  homeUrl,
+  jobsUrl,
+  gate: options.applyGate,
+  countdown: options.applyCountdown,
+  perPage: options.jobsPerPage,
+  strings: jsStrings,
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={ctx.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {Astro.props.noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={ctx.abs(ctx.pagePath)} />
+    <link rel="alternate" hreflang="ar" href={ctx.abs(alt.ar)} />
+    <link rel="alternate" hreflang="en" href={ctx.abs(alt.en)} />
+    <link rel="alternate" hreflang="x-default" href={ctx.abs(alt.ar)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={ctx.abs(ctx.pagePath)} />
+    <meta property="og:site_name" content={ctx.siteName} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {preloadHero && (
+      <link rel="preload" as="image" href="/assets/images/hero-bg.jpg" fetchpriority="high" />
+    )}
+
+    <link rel="stylesheet" href="/style.css" />
+    <link
+      rel="preload"
+      as="style"
+      href={fontsUrl}
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript><link rel="stylesheet" href={fontsUrl} /></noscript>
+
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('autojobs-theme');
+          if (theme === 'dark' || theme === 'light') {
+            var root = document.documentElement;
+            if (theme === 'dark') {
+              root.setAttribute('data-theme', 'dark');
+            } else {
+              root.removeAttribute('data-theme');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <Fragment set:html={siteGraph(lang, homeUrl)} />
+    {jsonLd.map((snippet) => <Fragment set:html={snippet} />)}
+  </head>
+  <body class={bodyClasses}>
+    <a class="autojobs-skip" href="#autojobs-main">{ctx.t('skip_content')}</a>
+
+    <Header ctx={ctx} />
+
+    {options.ads.header && (
+      <div class="autojobs-container autojobs-ad-wrap" set:html={options.ads.header} />
+    )}
+
+    <main id="autojobs-main" class="autojobs-main">
+      <slot />
+    </main>
+
+    <Footer ctx={ctx} />
+
+    {options.showBackTop && (
+      <button
+        type="button"
+        class="autojobs-to-top"
+        data-autojobs-to-top
+        aria-label={ctx.t('back_top')}
+      >
+        <svg class="autojobs-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true"><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></svg>
+      </button>
+    )}
+
+    <div class="autojobs-cookie" data-autojobs-cookie hidden>
+      <p>{ctx.t('cookie_notice')}</p>
+      <div class="autojobs-cookie__actions">
+        <button type="button" class="autojobs-btn autojobs-btn--primary autojobs-btn--sm" data-autojobs-cookie-accept>
+          {ctx.t('cookie_accept')}
+        </button>
+        <a href={ctx.legal('cookies')}>{ctx.t('cookie_more')}</a>
+      </div>
+    </div>
+
+    <script is:inline set:html={`window.AutoJobs=${JSON.stringify(config)};`}></script>
+    <script src="/assets/js/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+---
+/**
+ * Search form — searchform.php (submits to the static /search/ page).
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+
+interface Props {
+  ctx: Ctx;
+  value?: string;
+  idSuffix?: string;
+}
+
+const { ctx, value = '', idSuffix = 'main' } = Astro.props;
+const { t } = ctx;
+const inputId = `autojobs-search-${idSuffix}`;
+---
+
+<form class="autojobs-searchform" role="search" method="get" action={ctx.u('/search/')}>
+  <label class="autojobs-screen-reader-text" for={inputId}>{t('search')}</label>
+  <span class="autojobs-searchform__icon"><Icon name="search" size={18} /></span>
+  <input type="search" id={inputId} name="q" value={value} placeholder={t('search_placeholder')} />
+  <button type="submit" class="autojobs-btn autojobs-btn--primary">{t('search')}</button>
+</form>

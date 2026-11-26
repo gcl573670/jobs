@@ -1,0 +1,244 @@
+---
+/**
+ * Single job view — single-job.php.
+ */
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ShareButtons from './ShareButtons.astro';
+import Sidebar from './Sidebar.astro';
+import JobCard from './JobCard.astro';
+import type { Ctx } from '../lib/ctx';
+import {
+  jobBody, jobCompany, jobDateText, jobExpired, jobSalary, jobTerms, jobTitle,
+  jobUrl, relatedJobs, type Job,
+} from '../lib/jobs';
+import { fmtDate, isExpired } from '../lib/dates';
+import { jobAvatarHtml, jobVisualHtml } from '../lib/job-visuals';
+import { options } from '../data/site';
+
+interface Props {
+  ctx: Ctx;
+  job: Job;
+}
+
+const { ctx, job } = Astro.props;
+const { lang, t } = ctx;
+
+const expired = jobExpired(job);
+const permalink = ctx.abs(jobUrl(job, lang));
+const company = jobCompany(job, lang) || t('company_unknown');
+const salary = jobSalary(job, lang) || t('salary_negotiable');
+const location = jobTerms(job, 'job_location', lang) || t('not_specified');
+const type = jobTerms(job, 'job_type', lang);
+const category = jobTerms(job, 'job_category', lang);
+const deadline = job.expiry ? fmtDate(job.expiry, lang) : t('not_specified');
+const apply = job.apply;
+const gate = options.applyGate && apply && !expired;
+const seconds = options.applyCountdown;
+const homePath = lang === 'ar' ? '/' : '/en/';
+const related = relatedJobs(job, 3);
+---
+
+<div class="autojobs-container autojobs-single">
+  <Breadcrumbs
+    ctx={ctx}
+    items={[
+      { label: t('nav_home'), url: homePath },
+      { label: category, url: ctx.u(`/job-category/${job.category}/`) },
+      { label: jobTitle(job, lang) },
+    ]}
+  />
+
+  <div class="autojobs-with-sidebar">
+    <div class="autojobs-with-sidebar__main">
+      <article class="autojobs-job">
+        {
+          expired && (
+            <div class="autojobs-notice autojobs-notice--warning">
+              <Icon name="clock" size={18} />
+              <p>
+                <strong>{t('apply_expired_title')}</strong> {t('apply_expired_text')}
+              </p>
+            </div>
+          )
+        }
+
+        <header class="autojobs-job__header">
+          <div class="autojobs-job__brand">
+            <span class="autojobs-job__logo" set:html={jobAvatarHtml(job, 76)} />
+            <div>
+              <p class="autojobs-job__eyebrow">{company}</p>
+              <h1 class="autojobs-job__title">{jobTitle(job, lang)}</h1>
+              <div class="autojobs-job__badges">
+                {
+                  location && (
+                    <span class="autojobs-badge autojobs-badge--location">
+                      <Icon name="map-pin" size={14} />
+                      <span>{location}</span>
+                    </span>
+                  )
+                }
+                {
+                  type && (
+                    <span class="autojobs-badge autojobs-badge--type">
+                      <Icon name="clock" size={14} />
+                      <span>{type}</span>
+                    </span>
+                  )
+                }
+                {
+                  category && (
+                    <span class="autojobs-badge autojobs-badge--category">
+                      <Icon name="briefcase" size={14} />
+                      <span>{category}</span>
+                    </span>
+                  )
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="autojobs-job__meta-line">
+            <p class="autojobs-job__posted">{t('published_on').replace('%s', jobDateText(job, lang))}</p>
+            {
+              job.sourceUrl && job.sourceName && (
+                <a class="autojobs-job__source" href={job.sourceUrl} target="_blank" rel="nofollow noopener">
+                  <Icon name="shield" size={13} />
+                  <span>{t('source_label').replace('%s', job.sourceName)}</span>
+                </a>
+              )
+            }
+          </div>
+        </header>
+
+        <figure class="autojobs-job__cover" set:html={jobVisualHtml(job, lang)} />
+
+        <div class="autojobs-facts">
+          <div class="autojobs-fact">
+            <span class="autojobs-fact__icon"><Icon name="building" size={19} /></span>
+            <span class="autojobs-fact__body">
+              <span class="autojobs-fact__label">{t('company')}</span>
+              <strong class="autojobs-fact__value">{company}</strong>
+            </span>
+          </div>
+          <div class="autojobs-fact">
+            <span class="autojobs-fact__icon"><Icon name="money" size={19} /></span>
+            <span class="autojobs-fact__body">
+              <span class="autojobs-fact__label">{t('salary')}</span>
+              <strong class="autojobs-fact__value">{salary}</strong>
+            </span>
+          </div>
+          <div class="autojobs-fact">
+            <span class="autojobs-fact__icon"><Icon name="map-pin" size={19} /></span>
+            <span class="autojobs-fact__body">
+              <span class="autojobs-fact__label">{t('location')}</span>
+              <strong class="autojobs-fact__value">{location}</strong>
+            </span>
+          </div>
+          <div class="autojobs-fact">
+            <span class="autojobs-fact__icon"><Icon name="calendar" size={19} /></span>
+            <span class="autojobs-fact__body">
+              <span class="autojobs-fact__label">{t('deadline')}</span>
+              <strong class="autojobs-fact__value">{deadline}</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="autojobs-job__content autojobs-content" set:html={jobBody(job, lang)} />
+
+        <ShareButtons ctx={ctx} url={permalink} title={jobTitle(job, lang)} kind="job" />
+
+        <div class="autojobs-apply" id="autojobs-apply">
+          {options.ads.beforeApply && <div class="autojobs-ad" set:html={options.ads.beforeApply} />}
+
+          <div class="autojobs-apply__box">
+            <div class="autojobs-apply__head">
+              <h2 class="autojobs-apply__title">{expired ? t('apply_expired_title') : t('apply_title')}</h2>
+              <p class="autojobs-apply__text">{expired ? t('apply_expired_text') : t('apply_text')}</p>
+            </div>
+
+            {
+              apply && !expired ? (
+                <div
+                  class="autojobs-apply__actions"
+                  data-autojobs-apply
+                  data-url={apply}
+                  data-gate={gate ? '1' : '0'}
+                  data-seconds={seconds}
+                  data-label={t('apply_now')}
+                  data-preparing={t('apply_preparing')}
+                >
+                  {gate && (
+                    <>
+                      <button type="button" class="autojobs-btn autojobs-btn--primary autojobs-btn--lg" data-autojobs-apply-start>
+                        <Icon name="external" size={18} />
+                        <span>{t('get_apply_link')}</span>
+                      </button>
+                      <p class="autojobs-apply__hint" data-autojobs-apply-hint>
+                        {t('apply_hint')}
+                      </p>
+                    </>
+                  )}
+
+                  <a
+                    class="autojobs-btn autojobs-btn--primary autojobs-btn--lg autojobs-btn--apply"
+                    href={apply}
+                    target="_blank"
+                    rel="noopener nofollow"
+                    data-autojobs-apply-final
+                    hidden={gate ? true : undefined}
+                  >
+                    <Icon name="external" size={18} />
+                    <span>{t('apply_now')}</span>
+                  </a>
+
+                  <button type="button" class="autojobs-btn autojobs-btn--ghost autojobs-btn--sm" data-autojobs-copy={apply}>
+                    <Icon name="link" size={16} />
+                    <span data-autojobs-copy-label>{t('copy_apply_link')}</span>
+                  </button>
+
+                  <span class="autojobs-apply__status" role="status" aria-live="polite" data-autojobs-apply-status></span>
+                </div>
+              ) : expired ? (
+                <div class="autojobs-apply__actions">
+                  <a class="autojobs-btn autojobs-btn--outline" href={ctx.u('/jobs/')}>
+                    {t('browse_other_jobs')}
+                  </a>
+                </div>
+              ) : (
+                <div class="autojobs-apply__actions">
+                  <p class="autojobs-apply__hint">{t('no_apply_text')}</p>
+                  {job.sourceUrl && (
+                    <a class="autojobs-btn autojobs-btn--primary" href={job.sourceUrl} target="_blank" rel="noopener nofollow">
+                      {t('visit_source')}
+                    </a>
+                  )}
+                </div>
+              )
+            }
+
+            <p class="autojobs-apply__warning">
+              <Icon name="shield" size={15} />
+              {t('apply_safety')}
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <section class="autojobs-related">
+        <header class="autojobs-section__head">
+          <h2 class="autojobs-section__title">{t('related_jobs')}</h2>
+          <a class="autojobs-section__more" href={ctx.u('/jobs/')}>
+            {t('view_all_jobs')}
+            <Icon name="arrow-left" size={16} />
+          </a>
+        </header>
+        <div class="autojobs-grid">
+          {related.map((item) => <JobCard ctx={ctx} job={item} />)}
+        </div>
+      </section>
+    </div>
+
+    <Sidebar ctx={ctx} />
+  </div>
+</div>

@@ -1,0 +1,65 @@
+---
+/**
+ * Social share row — autojobs_share_buttons().
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+
+interface Props {
+  ctx: Ctx;
+  url: string;
+  title: string;
+  kind?: 'job' | 'article';
+}
+
+const { ctx, url, title, kind = 'article' } = Astro.props;
+const { t } = ctx;
+
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+
+const networks = [
+  { key: 'whatsapp', label: t('whatsapp'), href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}` },
+  { key: 'telegram', label: t('telegram'), href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}` },
+  { key: 'facebook', label: t('facebook'), href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+];
+---
+
+<div class="autojobs-share" data-autojobs-share>
+  <span class="autojobs-share__label">{kind === 'job' ? t('share_job') : t('share_article')}</span>
+
+  {
+    networks.map((network) => (
+      <a
+        class={`autojobs-share__link autojobs-share__link--${network.key}`}
+        href={network.href}
+        target="_blank"
+        rel="noopener nofollow"
+      >
+        <Icon name={network.key} size={18} />
+        <span>{network.label}</span>
+      </a>
+    ))
+  }
+
+  <button type="button" class="autojobs-share__link autojobs-share__link--copy" data-autojobs-copy={url}>
+    <Icon name="link" size={18} />
+    <span data-autojobs-copy-label>{t('copy_link')}</span>
+  </button>
+
+  {
+    kind === 'job' && (
+      <button
+        type="button"
+        class="autojobs-share__link autojobs-share__link--native"
+        data-autojobs-native-share
+        data-title={title}
+        data-url={url}
+        hidden
+      >
+        <Icon name="share" size={18} />
+        <span>{t('share')}</span>
+      </button>
+    )
+  }
+</div>

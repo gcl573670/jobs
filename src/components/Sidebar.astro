@@ -1,0 +1,135 @@
+---
+/**
+ * Sidebar widgets — autojobs_sidebar_widgets().
+ */
+import Icon from './Icon.astro';
+import AlertsForm from './AlertsForm.astro';
+import type { Ctx } from '../lib/ctx';
+import { jobCategories, jobLocations } from '../data/terms';
+import { jobCompany, jobTerms, jobTitle, jobUrl, liveJobs } from '../lib/jobs';
+import { allArticles, articleLang, articleTitle, articleUrl } from '../lib/articles';
+import { fmtDate } from '../lib/dates';
+import { options } from '../data/site';
+
+interface Props {
+  ctx: Ctx;
+}
+
+const { ctx } = Astro.props;
+const { lang, t } = ctx;
+
+const jobs = liveJobs();
+
+const counts = (key: 'category' | 'location') => {
+  const map = new Map<string, number>();
+  for (const job of jobs) map.set(job[key], (map.get(job[key]) ?? 0) + 1);
+  return map;
+};
+
+const categoryCounts = counts('category');
+const locationCounts = counts('location');
+
+const categories = jobCategories
+  .map((term) => ({ ...term, count: categoryCounts.get(term.slug) ?? 0 }))
+  .filter((term) => term.count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 8);
+
+const locations = jobLocations
+  .map((term) => ({ ...term, count: locationCounts.get(term.slug) ?? 0 }))
+  .filter((term) => term.count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 6);
+
+const tips = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 3);
+const latestJobs = jobs.slice(0, 4);
+---
+
+<aside class="autojobs-sidebar">
+  <section class="autojobs-widget">
+    <h2 class="autojobs-widget__title">{t('sidebar_trending')}</h2>
+    <ul class="autojobs-tax-list">
+      {
+        categories.map((term) => (
+          <li>
+            <a href={ctx.u(`/job-category/${term.slug}/`)}>
+              <span>
+                <Icon name="briefcase" size={15} />
+                {lang === 'ar' ? term.ar : term.en}
+              </span>
+              <span class="autojobs-tax-list__count">{term.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="autojobs-widget">
+    <h2 class="autojobs-widget__title">{t('sidebar_countries')}</h2>
+    <ul class="autojobs-tax-list">
+      {
+        locations.map((term) => (
+          <li>
+            <a href={ctx.u(`/job-location/${term.slug}/`)}>
+              <span>
+                <Icon name="map-pin" size={15} />
+                {lang === 'ar' ? term.ar : term.en}
+              </span>
+              <span class="autojobs-tax-list__count">{term.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="autojobs-widget autojobs-widget--alerts">
+    <h2 class="autojobs-widget__title">{t('sidebar_alerts')}</h2>
+    <p>{t('sidebar_alerts_text')}</p>
+    <AlertsForm ctx={ctx} />
+  </section>
+
+  <section class="autojobs-widget">
+    <h2 class="autojobs-widget__title">{t('sidebar_tips')}</h2>
+    <ul class="autojobs-mini-list">
+      {
+        tips.map((article) => (
+          <li class="autojobs-mini">
+            <a class="autojobs-mini__thumb" href={articleUrl(article, lang)} aria-hidden="true" tabindex="-1">
+              {article.image && <img src={article.image} alt="" width="60" height="45" loading="lazy" decoding="async" />}
+            </a>
+            <span class="autojobs-mini__body">
+              <a class="autojobs-mini__title" href={articleUrl(article, lang)}>
+                {articleTitle(article, lang)}
+              </a>
+              <span class="autojobs-mini__meta">{fmtDate(article.date, lang)}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="autojobs-widget">
+    <h2 class="autojobs-widget__title">{t('sidebar_latest_jobs')}</h2>
+    <ul class="autojobs-mini-list">
+      {
+        latestJobs.map((job) => (
+          <li class="autojobs-mini">
+            <span class="autojobs-mini__body">
+              <a class="autojobs-mini__title" href={jobUrl(job, lang)}>
+                {jobTitle(job, lang)}
+              </a>
+              <span class="autojobs-mini__meta">
+                {jobCompany(job, lang) || jobTerms(job, 'job_location', lang)}
+              </span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {options.ads.sidebar && <div class="autojobs-ad" set:html={options.ads.sidebar} />}
+</aside>

@@ -1,0 +1,36 @@
+---
+/**
+ * Breadcrumbs — autojobs_breadcrumbs().
+ */
+import type { Ctx } from '../lib/ctx';
+
+interface Item {
+  label: string;
+  url?: string;
+}
+
+interface Props {
+  ctx: Ctx;
+  items: Item[];
+}
+
+const { ctx, items } = Astro.props;
+---
+
+<nav class="autojobs-breadcrumbs" aria-label={ctx.t('breadcrumb')}>
+  <ol>
+    {
+      items.map((item, index) =>
+        item.url && index < items.length - 1 ? (
+          <li>
+            <a href={item.url}>{item.label}</a>
+          </li>
+        ) : (
+          <li aria-current="page">
+            {item.label}
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>

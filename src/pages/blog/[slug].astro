@@ -1,0 +1,27 @@
+---
+/**
+ * Single blog post (Arabic) — single.php.
+ */
+import Base from '../../layouts/Base.astro';
+import PostSingle from '../../components/PostSingle.astro';
+import { makeCtx } from '../../lib/ctx';
+import { allArticles, articleExcerpt, articleTitle, type Article } from '../../lib/articles';
+
+export function getStaticPaths() {
+  return allArticles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+
+const { article } = Astro.props as { article: Article };
+const lang = 'ar' as const;
+const current = `/blog/${article.slug}/`;
+const ctx = makeCtx(lang, current);
+---
+
+<Base
+  lang={lang}
+  current={current}
+  title={articleTitle(article, lang)}
+  description={articleExcerpt(article, lang, 20)}
+>
+  <PostSingle ctx={ctx} article={article} />
+</Base>

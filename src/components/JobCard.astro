@@ -1,0 +1,105 @@
+---
+/**
+ * Job card — template-parts/job-card.php.
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { jobCompany, jobExcerpt, jobExpired, jobSalary, jobTerms, jobTitle, jobUrl, type Job } from '../lib/jobs';
+import { jobAvatarHtml, jobVisualHtml } from '../lib/job-visuals';
+import { timeAgo } from '../lib/dates';
+
+interface Props {
+  ctx: Ctx;
+  job: Job;
+  /** Add client-side filter data attributes (archive grids). */
+  filterable?: boolean;
+}
+
+const { ctx, job, filterable = false } = Astro.props;
+const { lang, t } = ctx;
+
+const expired = jobExpired(job);
+const link = jobUrl(job, lang);
+const company = jobCompany(job, lang);
+const source = job.sourceName;
+const companyLabel = company || (source ? t('via_source').replace('%s', source) : t('company_unknown'));
+const excerpt = jobExcerpt(job, lang);
+const location = jobTerms(job, 'job_location', lang);
+const type = jobTerms(job, 'job_type', lang);
+const category = jobTerms(job, 'job_category', lang);
+const salary = jobSalary(job, lang);
+
+const keyword = [
+  job.ar.title, job.en.title, job.ar.company, job.en.company,
+  job.ar.intro, job.en.intro, category, location, type, salary,
+].join(' ').toLowerCase();
+---
+
+<article
+  class:list={['autojobs-job-card', expired && 'is-expired']}
+  data-filter-card={filterable ? '' : undefined}
+  data-category={filterable ? job.category : undefined}
+  data-location={filterable ? job.location : undefined}
+  data-type={filterable ? job.type : undefined}
+  data-keyword={filterable ? keyword : undefined}
+>
+  <a class="autojobs-job-card__cover" href={link} tabindex="-1" aria-hidden="true" set:html={jobVisualHtml(job, lang, true)} />
+
+  {expired && <span class="autojobs-job-card__ribbon">{t('expired')}</span>}
+
+  <div class="autojobs-job-card__body">
+    <div class="autojobs-job-card__top">
+      <div class="autojobs-job-card__logo" set:html={jobAvatarHtml(job, 52)} />
+
+      <div class="autojobs-job-card__head">
+        <h3 class="autojobs-job-card__title">
+          <a href={link}>{jobTitle(job, lang)}</a>
+        </h3>
+        <p class="autojobs-job-card__company">
+          <Icon name="building" size={15} />
+          <span>{companyLabel}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="autojobs-job-card__badges">
+      {
+        location && (
+          <span class="autojobs-badge autojobs-badge--location">
+            <Icon name="map-pin" size={14} />
+            <span>{location}</span>
+          </span>
+        )
+      }
+      {
+        type && (
+          <span class="autojobs-badge autojobs-badge--type">
+            <Icon name="clock" size={14} />
+            <span>{type}</span>
+          </span>
+        )
+      }
+      {
+        salary && (
+          <span class="autojobs-badge autojobs-badge--salary">
+            <Icon name="money" size={14} />
+            <span>{salary}</span>
+          </span>
+        )
+      }
+    </div>
+
+    {excerpt && <p class="autojobs-job-card__excerpt">{excerpt}</p>}
+
+    <div class="autojobs-job-card__footer">
+      <span class="autojobs-job-card__time">
+        <Icon name="clock" size={14} />
+        <span>{t('posted_ago').replace('%s', timeAgo(job.date, lang))}</span>
+      </span>
+      <a class="autojobs-btn autojobs-btn--sm autojobs-btn--outline" href={link}>
+        <span>{t('details')}</span>
+        <Icon name="arrow-left" size={15} />
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,104 @@
+---
+/**
+ * Single blog post — single.php.
+ */
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ShareButtons from './ShareButtons.astro';
+import Sidebar from './Sidebar.astro';
+import type { Ctx } from '../lib/ctx';
+import {
+  allArticles, articleContent, articleLang, articleTitle, articleUrl,
+  blogTermName, blogTermUrl, type Article,
+} from '../lib/articles';
+import { fmtDate, readingTime } from '../lib/dates';
+
+interface Props {
+  ctx: Ctx;
+  article: Article;
+}
+
+const { ctx, article } = Astro.props;
+const { lang, t } = ctx;
+
+const data = articleLang(article, lang);
+const url = articleUrl(article, lang);
+const permalink = ctx.abs(ctx.pagePath);
+const cover = article.image;
+const catName = blogTermName(article.category, lang);
+const catUrl = blogTermUrl(article.category, lang);
+const homePath = lang === 'ar' ? '/' : '/en/';
+
+const sorted = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime());
+const index = sorted.findIndex((item) => item.slug === article.slug);
+const newer = index > 0 ? sorted[index - 1] : null; // get_next_post_link
+const older = index >= 0 && index < sorted.length - 1 ? sorted[index + 1] : null; // get_previous_post_link
+---
+
+<div class="autojobs-container autojobs-single">
+  <Breadcrumbs
+    ctx={ctx}
+    items={[
+      { label: t('nav_home'), url: homePath },
+      { label: catName, url: catUrl },
+      { label: articleTitle(article, lang) },
+    ]}
+  />
+
+  <div class="autojobs-with-sidebar">
+    <div class="autojobs-with-sidebar__main">
+      <article class="autojobs-post">
+        <header class="autojobs-post__header">
+          <a class="autojobs-post__cat" href={catUrl}>{catName}</a>
+          <h1 class="autojobs-post__title">{articleTitle(article, lang)}</h1>
+          <div class="autojobs-post__meta">
+            <span>
+              <Icon name="calendar" size={15} />
+              {fmtDate(article.date, lang)}
+            </span>
+            <span>
+              <Icon name="clock" size={15} />
+              {readingTime(data.content, lang)}
+            </span>
+          </div>
+        </header>
+
+        {
+          cover && (
+            <figure class="autojobs-post__cover">
+              <img src={cover} alt="" width="1200" height="630" decoding="async" />
+            </figure>
+          )
+        }
+
+        <div class="autojobs-content" set:html={articleContent(article, lang)} />
+
+        <ShareButtons ctx={ctx} url={permalink} title={articleTitle(article, lang)} kind="article" />
+
+        <nav class="autojobs-post__nav" aria-label={t('nav_blog')}>
+          {
+            older && (
+              <div class="autojobs-post__nav-item">
+                <a href={articleUrl(older, lang)} rel="prev">{articleTitle(older, lang)}</a>
+              </div>
+            )
+          }
+          {
+            newer && (
+              <div class="autojobs-post__nav-item autojobs-post__nav-item--next">
+                <a href={articleUrl(newer, lang)} rel="next">{articleTitle(newer, lang)}</a>
+              </div>
+            )
+          }
+        </nav>
+
+        <div class="autojobs-post__cta">
+          <h2>{t('cta_title')}</h2>
+          <a class="autojobs-btn autojobs-btn--primary" href={ctx.u('/jobs/')}>{t('browse_latest_jobs')}</a>
+        </div>
+      </article>
+    </div>
+
+    <Sidebar ctx={ctx} />
+  </div>
+</div>

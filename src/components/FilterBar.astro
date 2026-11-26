@@ -1,0 +1,87 @@
+---
+/**
+ * Job filter bar — autojobs_filter_bar().
+ * Submits are intercepted by main.js: filtering happens client-side over the
+ * server-rendered cards (data-autojobs-live).
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { jobCategories, jobLocations, jobTypes } from '../data/terms';
+
+interface Props {
+  ctx: Ctx;
+  selected?: { job_category?: string; job_location?: string; job_type?: string };
+  keyword?: string;
+}
+
+const { ctx, selected = {}, keyword = '' } = Astro.props;
+const { t } = ctx;
+
+const fields = [
+  {
+    name: 'job_category',
+    label: t('filter_category'),
+    all: t('all_categories'),
+    icon: 'briefcase',
+    terms: jobCategories,
+  },
+  {
+    name: 'job_location',
+    label: t('filter_location'),
+    all: t('all_locations'),
+    icon: 'map-pin',
+    terms: jobLocations,
+  },
+  { name: 'job_type', label: t('filter_type'), all: t('all_types'), icon: 'clock', terms: jobTypes },
+] as const;
+---
+
+<form class="autojobs-filter" id="autojobs-filter" role="search" method="get" action={ctx.u('/jobs/')} data-autojobs-filter>
+  <div class="autojobs-filter__field autojobs-filter__field--keyword">
+    <label class="autojobs-filter__label" for="autojobs-keyword">{t('filter_search_label')}</label>
+    <div class="autojobs-filter__control">
+      <Icon name="search" size={18} />
+      <input
+        type="search"
+        id="autojobs-keyword"
+        name="s"
+        value={keyword}
+        placeholder={t('filter_keyword_ph')}
+        autocomplete="off"
+      />
+    </div>
+  </div>
+
+  {
+    fields.map((field) => (
+      <div class="autojobs-filter__field">
+        <label class="autojobs-filter__label" for={`autojobs-${field.name}`}>
+          {field.label}
+        </label>
+        <div class="autojobs-filter__control">
+          <Icon name={field.icon} size={18} />
+          <select id={`autojobs-${field.name}`} name={field.name}>
+            <option value="">{field.all}</option>
+            {field.terms.map((term) => (
+              <option value={term.slug} selected={(selected as Record<string, string>)[field.name] === term.slug}>
+                {ctx.lang === 'ar' ? term.ar : term.en}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="autojobs-filter__actions">
+    <button type="submit" class="autojobs-btn autojobs-btn--primary">
+      <Icon name="search" size={18} />
+      <span>{t('search')}</span>
+    </button>
+    <button type="button" class="autojobs-filter__reset" data-autojobs-reset hidden>
+      <Icon name="refresh" size={16} />
+      <span>{t('reset')}</span>
+    </button>
+    <input type="hidden" name="autojobs_live" value="1" />
+  </div>
+</form>

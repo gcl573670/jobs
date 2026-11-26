@@ -1,0 +1,30 @@
+---
+/**
+ * Job type archive — taxonomy.php → archive-job.php (Arabic).
+ */
+import Base from '../../layouts/Base.astro';
+import ArchiveView from '../../components/ArchiveView.astro';
+import { makeCtx } from '../../lib/ctx';
+import { jobTypes, type Term } from '../../data/terms';
+
+export function getStaticPaths() {
+  return jobTypes.map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}
+
+const { term } = Astro.props as { term: Term };
+const lang = 'ar' as const;
+const current = `/job-type/${term.slug}/`;
+const ctx = makeCtx(lang, current);
+const title = term.ar;
+const description = ctx.tf('archive_term_text', title);
+---
+
+<Base lang={lang} current={current} title={title} description={description}>
+  <ArchiveView
+    ctx={ctx}
+    title={title}
+    description={description}
+    items={[{ label: ctx.t('nav_home'), url: '/' }, { label: title }]}
+    selected={{ job_type: term.slug }}
+  />
+</Base>

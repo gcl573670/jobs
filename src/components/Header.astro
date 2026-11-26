@@ -1,0 +1,185 @@
+---
+/**
+ * Site header — ported 1:1 from header.php (topbar, brand bar, nav, drawer,
+ * overlay). Class names match the original theme's style.css.
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { options } from '../data/site';
+
+interface Props {
+  ctx: Ctx;
+}
+
+const { ctx } = Astro.props;
+const { lang, t } = ctx;
+
+const homePath = lang === 'ar' ? '/' : '/en/';
+const jobsPath = ctx.u('/jobs/');
+const blogPath = ctx.u('/blog/');
+const aboutPath = ctx.legal('about');
+const contactPath = ctx.legal('contact');
+const searchPath = ctx.u('/search/');
+
+const navLinks = [
+  { label: t('nav_home'), href: homePath },
+  { label: t('nav_jobs'), href: jobsPath },
+  { label: t('nav_blog'), href: blogPath },
+  { label: t('nav_about'), href: aboutPath },
+  { label: t('nav_contact'), href: contactPath },
+];
+
+const legalLinks = [
+  { key: 'privacy' as const, label: lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy' },
+  { key: 'terms' as const, label: lang === 'ar' ? 'اتفاقية الاستخدام' : 'Terms of Use' },
+  { key: 'disclaimer' as const, label: lang === 'ar' ? 'إخلاء المسؤولية' : 'Disclaimer' },
+  { key: 'cookies' as const, label: lang === 'ar' ? 'سياسة الكوكيز' : 'Cookie Policy' },
+  { key: 'editorial' as const, label: lang === 'ar' ? 'سياسة التحرير' : 'Editorial Policy' },
+  { key: 'faq' as const, label: lang === 'ar' ? 'الأسئلة الشائعة' : 'FAQ' },
+  { key: 'about' as const, label: t('nav_about') },
+  { key: 'contact' as const, label: t('nav_contact') },
+];
+---
+
+<header class="autojobs-header" id="autojobs-header">
+  {
+    options.showTopbar && (
+      <div class="autojobs-topbar">
+        <div class="autojobs-container autojobs-topbar__inner">
+          <span class="autojobs-topbar__tagline">
+            <Icon name="rss" size={14} />
+            <span>{t('hero_badge')}</span>
+          </span>
+          <div class="autojobs-topbar__actions">
+            <a class="autojobs-topbar__link" href={contactPath}>
+              {t('nav_contact')}
+            </a>
+            {options.showLangSwitch && (
+              <>
+                <span class="autojobs-topbar__divider" aria-hidden="true" />
+                <a
+                  class="autojobs-lang"
+                  href={ctx.switchUrl}
+                  aria-label={t('switch_language')}
+                  title={t('switch_language')}
+                >
+                  <Icon name="globe" size={16} />
+                  <span class="autojobs-lang__current">{lang === 'ar' ? 'AR' : 'EN'}</span>
+                  <span class="autojobs-lang__sep" aria-hidden="true">|</span>
+                  <span class="autojobs-lang__other">{lang === 'ar' ? 'EN' : 'AR'}</span>
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="autojobs-header__main">
+    <div class="autojobs-container autojobs-header__inner">
+      <div class="autojobs-brand">
+        <a class="autojobs-brand__link" href={homePath} rel="home">
+          <span class="autojobs-brand__mark" aria-hidden="true"><Icon name="briefcase" size={22} /></span>
+          <span class="autojobs-brand__text">
+            <span class="autojobs-brand__name">{ctx.siteName}</span>
+            {ctx.siteTagline && <span class="autojobs-brand__tagline">{ctx.siteTagline}</span>}
+          </span>
+        </a>
+      </div>
+
+      <nav class="autojobs-nav" aria-label={t('main_menu')}>
+        <ul class="autojobs-nav__list">
+          {navLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="autojobs-header__actions">
+        {options.darkModeToggle && (
+          <button
+            type="button"
+            class="autojobs-icon-btn autojobs-theme-toggle"
+            data-autojobs-theme-toggle
+            aria-label={t('toggle_theme')}
+            aria-pressed="false"
+          >
+            <span class="autojobs-theme-toggle__sun"><Icon name="sun" size={19} /></span>
+            <span class="autojobs-theme-toggle__moon"><Icon name="moon" size={19} /></span>
+          </button>
+        )}
+
+        {options.showHeaderCta && (
+          <a class="autojobs-btn autojobs-btn--primary autojobs-header__cta" href={jobsPath}>
+            {t('browse_latest_jobs')}
+            <Icon name="arrow-left" size={17} />
+          </a>
+        )}
+
+        <button
+          type="button"
+          class="autojobs-icon-btn autojobs-menu-toggle"
+          data-autojobs-menu-open
+          aria-controls="autojobs-drawer"
+          aria-expanded="false"
+          aria-label={t('open_menu')}
+        >
+          <Icon name="menu" size={22} />
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div
+  class="autojobs-drawer"
+  id="autojobs-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t('mobile_menu')}
+  aria-hidden="true"
+>
+  <div class="autojobs-drawer__head">
+    <span class="autojobs-brand__name">{ctx.siteName}</span>
+    <button type="button" class="autojobs-icon-btn" data-autojobs-menu-close aria-label={t('close_menu')}>
+      <Icon name="close" size={22} />
+    </button>
+  </div>
+
+  {
+    options.showLangSwitch && (
+      <div class="autojobs-drawer__lang">
+        <a
+          class="autojobs-lang"
+          href={ctx.switchUrl}
+          aria-label={t('switch_language')}
+          title={t('switch_language')}
+        >
+          <Icon name="globe" size={16} />
+          <span class="autojobs-lang__current">{lang === 'ar' ? 'AR' : 'EN'}</span>
+          <span class="autojobs-lang__sep" aria-hidden="true">|</span>
+          <span class="autojobs-lang__other">{lang === 'ar' ? 'EN' : 'AR'}</span>
+        </a>
+      </div>
+    )
+  }
+
+  <nav class="autojobs-drawer__nav" aria-label={t('mobile_menu')}>
+    <ul class="autojobs-drawer__list" id="autojobs-drawer-menu">
+      {navLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      <li><a href={searchPath}>{t('search_site')}</a></li>
+    </ul>
+  </nav>
+
+  <a class="autojobs-btn autojobs-btn--primary autojobs-drawer__cta" href={jobsPath}>
+    {t('browse_latest_jobs')}
+    <Icon name="arrow-left" size={17} />
+  </a>
+
+  <div class="autojobs-drawer__legal">
+    <ul class="autojobs-drawer__legal-list">
+      {legalLinks.map((link) => <li><a href={ctx.legal(link.key)}>{link.label}</a></li>)}
+    </ul>
+  </div>
+</div>
+
+<div class="autojobs-overlay" data-autojobs-overlay></div>

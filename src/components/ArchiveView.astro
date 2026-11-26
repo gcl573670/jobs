@@ -1,0 +1,85 @@
+---
+/**
+ * Job archive layout with filter bar + sidebar — archive-job.php.
+ * Used by /jobs/, and the category/location/type tax archives.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import FilterBar from './FilterBar.astro';
+import JobCard from './JobCard.astro';
+import Sidebar from './Sidebar.astro';
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { filterJobs, liveJobs, type JobFilters } from '../lib/jobs';
+import { options } from '../data/site';
+
+interface Props {
+  ctx: Ctx;
+  title: string;
+  description: string;
+  /** Breadcrumb items (mirrors autojobs_breadcrumbs()). */
+  items: Array<{ label: string; url?: string }>;
+  /** Pre-selected filters (taxonomy archive). */
+  selected?: JobFilters;
+}
+
+const { ctx, title, description, items, selected = {} } = Astro.props;
+const { t } = ctx;
+
+const matched = filterJobs(selected);
+const jobs = liveJobs();
+const first = Math.min(options.jobsPerPage, matched.length);
+const maxPages = Math.max(1, Math.ceil(jobs.length / options.jobsPerPage));
+---
+
+<div class="autojobs-page-head">
+  <div class="autojobs-container">
+    <Breadcrumbs ctx={ctx} items={items} />
+    <h1 class="autojobs-page-head__title">{title}</h1>
+    <p class="autojobs-page-head__text">{description}</p>
+    <span class="autojobs-page-head__count">
+      <Icon name="briefcase" size={15} />
+      <span>{ctx.tf('archive_count', matched.length)}</span>
+    </span>
+  </div>
+</div>
+
+<div class="autojobs-container autojobs-archive">
+  <FilterBar ctx={ctx} selected={selected as Record<string, string>} />
+
+  <div class="autojobs-with-sidebar">
+    <div class="autojobs-with-sidebar__main">
+      <p class="autojobs-results-count" data-autojobs-count aria-live="polite">
+        {ctx.tf('showing_x_of_y', first, matched.length)}
+      </p>
+
+      <div class="autojobs-grid" data-autojobs-results>
+        {jobs.map((job) => <JobCard ctx={ctx} job={job} filterable />)}
+
+        <div class="autojobs-empty" data-autojobs-empty hidden={matched.length > 0}>
+          <span class="autojobs-empty__icon"><Icon name="search" size={30} /></span>
+          <h2 class="autojobs-empty__title">{t('no_archive_jobs')}</h2>
+          <p class="autojobs-empty__text">{t('no_archive_jobs_text')}</p>
+          <a class="autojobs-btn autojobs-btn--ghost" href={ctx.u('/jobs/')}>{t('browse_archive')}</a>
+        </div>
+      </div>
+
+      {
+        maxPages > 1 && (
+          <div class="autojobs-loadmore">
+            <button
+              type="button"
+              class="autojobs-btn autojobs-btn--outline autojobs-btn--lg"
+              data-autojobs-more
+              data-max={maxPages}
+            >
+              <Icon name="refresh" size={18} />
+              <span data-autojobs-more-label>{t('load_more')}</span>
+            </button>
+          </div>
+        )
+      }
+    </div>
+
+    <Sidebar ctx={ctx} />
+  </div>
+</div>

@@ -1,0 +1,63 @@
+---
+/**
+ * Static/legal pages — page.php (Arabic slugs at the root).
+ * The contact page replaces the [autojobs_contact_form] shortcode with the
+ * real form component.
+ */
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sidebar from '../components/Sidebar.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { makeCtx } from '../lib/ctx';
+import { legalMap, type LegalKey } from '../data/site';
+import { legalContent, legalTitle } from '../lib/legal';
+
+export function getStaticPaths() {
+  return (Object.keys(legalMap) as LegalKey[]).map((key) => ({
+    params: { slug: legalMap[key].ar },
+    props: { key },
+  }));
+}
+
+const { key } = Astro.props as { key: LegalKey };
+const lang = 'ar' as const;
+const current = `/${legalMap[key].ar}/`;
+const ctx = makeCtx(lang, current, key);
+
+const title = legalTitle(key, lang);
+const content = legalContent(key, lang);
+const shortcode = '[autojobs_contact_form]';
+const isContact = content.includes(shortcode);
+const [before, after] = isContact ? content.split(shortcode) : [content, ''];
+---
+
+<Base lang={lang} current={current} legalKey={key} title={title}>
+  <div class="autojobs-page-head autojobs-page-head--simple">
+    <div class="autojobs-container">
+      <Breadcrumbs ctx={ctx} items={[
+        { label: ctx.t('nav_home'), url: '/' },
+        { label: title },
+      ]} />
+      <h1 class="autojobs-page-head__title">{title}</h1>
+    </div>
+  </div>
+
+  <div class="autojobs-container autojobs-page">
+    {
+      isContact ? (
+        <div class="autojobs-with-sidebar">
+          <div class="autojobs-with-sidebar__main">
+            <article class="autojobs-content autojobs-content--page">
+              <div set:html={before} />
+              <ContactForm ctx={ctx} />
+              <div set:html={after} />
+            </article>
+          </div>
+          <Sidebar ctx={ctx} />
+        </div>
+      ) : (
+        <article class="autojobs-content autojobs-content--page autojobs-content--narrow" set:html={content} />
+      )
+    }
+  </div>
+</Base>

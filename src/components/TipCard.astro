@@ -1,0 +1,65 @@
+---
+/**
+ * Blog article card — the .autojobs-tip markup used on the homepage,
+ * the blog index and category archives.
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import {
+  articleContent, articleExcerpt, articleLang, articleTitle, articleUrl,
+  blogTermName, type Article,
+} from '../lib/articles';
+import { fmtDate, readingTime, trimWords } from '../lib/dates';
+
+interface Props {
+  ctx: Ctx;
+  article: Article;
+  /** Heading level: homepage tips use h3, blog index uses h2. */
+  level?: 2 | 3;
+  /** Excerpt word cap (front-page 18, index 22). */
+  words?: number;
+  /** Add client-side search data attributes (search results page). */
+  searchable?: boolean;
+}
+
+const { ctx, article, level = 3, words = 18, searchable = false } = Astro.props;
+const { lang, t } = ctx;
+
+const url = articleUrl(article, lang);
+const data = articleLang(article, lang);
+const excerpt = trimWords(data.excerpt, words);
+const Heading = `h${level}` as 'h2' | 'h3';
+const keyword = [data.title, data.excerpt, data.content, article.ar.title, article.ar.excerpt, article.ar.content]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class="autojobs-tip"
+  data-filter-card={searchable ? '' : undefined}
+  data-keyword={searchable ? keyword : undefined}
+>
+  <a class="autojobs-tip__thumb" href={url} tabindex="-1" aria-hidden="true">
+    {
+      article.image && (
+        <img src={article.image} alt="" width="600" height="315" loading="lazy" decoding="async" />
+      )
+    }
+  </a>
+  <div class="autojobs-tip__body">
+    <span class="autojobs-tip__meta">
+      <span class="autojobs-tip__cat">{blogTermName(article.category, lang)}</span>
+      {fmtDate(article.date, lang)}
+      <span aria-hidden="true">·</span>
+      {readingTime(articleContent(article, lang), lang)}
+    </span>
+    <Heading class="autojobs-tip__title">
+      <a href={url}>{articleTitle(article, lang)}</a>
+    </Heading>
+    {excerpt && <p class="autojobs-tip__excerpt">{excerpt}</p>}
+    <a class="autojobs-tip__link" href={url}>
+      {t('read_article')}
+      <Icon name="arrow-left" size={15} />
+    </a>
+  </div>
+</article>

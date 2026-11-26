@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "cv-writing",
+    "ar": "السيرة الذاتية",
+    "en": "CV Writing"
+  },
+  {
+    "slug": "interviews",
+    "ar": "المقابلات",
+    "en": "Interviews"
+  },
+  {
+    "slug": "career-growth",
+    "ar": "التطوير المهني",
+    "en": "Career Growth"
+  },
+  {
+    "slug": "remote-work",
+    "ar": "العمل عن بُعد",
+    "en": "Remote Work"
+  },
+  {
+    "slug": "salary",
+    "ar": "الرواتب",
+    "en": "Salaries"
+  },
+  {
+    "slug": "job-search",
+    "ar": "البحث عن عمل",
+    "en": "Job Search"
+  },
+  {
+    "slug": "linkedin",
+    "ar": "لينكدإن",
+    "en": "LinkedIn"
+  }
+]

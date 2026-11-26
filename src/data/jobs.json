@@ -1,0 +1,986 @@
+[
+  {
+    "slug": "senior-php-developer-cairo",
+    "category": "it-software",
+    "location": "egypt",
+    "type": "full-time",
+    "salary": "25,000 – 35,000 EGP / month",
+    "salaryAr": "25,000 - 35,000 جنيه شهريًا",
+    "apply": "https://example.com/apply/php-developer",
+    "ar": {
+      "title": "مطور PHP أول",
+      "company": "شركة النيل للتقنية",
+      "intro": "تبحث شركة النيل للتقنية عن مطور PHP أول للانضمام إلى فريق المنصات الرقمية، والمساهمة في بناء وتطوير أنظمة تعمل عليها آلاف الشركات يوميًا. العمل مكتبي في القاهرة الجديدة مع إمكانية يومين عن بُعد أسبوعيًا.",
+      "tasks": [
+        "تطوير وصيانة تطبيقات PHP 8 على إطار Laravel.",
+        "تصميم قواعد بيانات MySQL وكتابة استعلامات عالية الأداء.",
+        "مراجعة أكواد الفريق وتقديم ملاحظات تقنية بناءة.",
+        "العمل مع فريق المنتج لتحويل المتطلبات إلى حلول تقنية."
+      ],
+      "requirements": [
+        "خبرة لا تقل عن 5 سنوات في PHP وLaravel.",
+        "إلمام قوي بـ MySQL وRedis وقوائم الانتظار.",
+        "خبرة عملية في Git وبيئات CI/CD.",
+        "مهارات تواصل جيدة بالعربية والإنجليزية."
+      ]
+    },
+    "en": {
+      "title": "Senior PHP Developer",
+      "company": "Nile Technology",
+      "intro": "Nile Technology is hiring a senior PHP developer to join its digital platforms team and help build systems used by thousands of companies every day. Office-based in New Cairo with two remote days per week.",
+      "tasks": [
+        "Build and maintain PHP 8 applications on Laravel.",
+        "Design MySQL schemas and write high-performance queries.",
+        "Review team code and provide constructive technical feedback.",
+        "Work with product to turn requirements into technical solutions."
+      ],
+      "requirements": [
+        "5+ years of experience with PHP and Laravel.",
+        "Strong MySQL, Redis and queue fundamentals.",
+        "Hands-on Git and CI/CD experience.",
+        "Good communication in Arabic and English."
+      ]
+    }
+  },
+  {
+    "slug": "devops-engineer-dubai",
+    "category": "it-software",
+    "location": "uae",
+    "type": "full-time",
+    "salary": "18,000 – 24,000 AED / month",
+    "salaryAr": "18,000 - 24,000 درهم شهريًا",
+    "apply": "https://example.com/apply/devops",
+    "ar": {
+      "title": "مهندس DevOps",
+      "company": "سحابة الشرق",
+      "intro": "مطلوب مهندس DevOps لإدارة البنية السحابية لمنصات تعمل بمعايير عالية للتوفر والأمان. ستكون مسؤولًا عن أتمتة النشر ومراقبة الخدمات وتحسين التكلفة السحابية.",
+      "tasks": [
+        "بناء وإدارة خطوط CI/CD باستخدام GitLab.",
+        "إدارة مجموعات Kubernetes على AWS.",
+        "إعداد المراقبة والتنبيهات عبر Prometheus وGrafana.",
+        "تنفيذ سياسات الأمان وإدارة الأسرار."
+      ],
+      "requirements": [
+        "خبرة 3 سنوات على الأقل في DevOps.",
+        "إتقان Docker وKubernetes وTerraform.",
+        "معرفة عملية بشبكات Linux والأمان.",
+        "شهادة AWS أو CKA ميزة إضافية."
+      ]
+    },
+    "en": {
+      "title": "DevOps Engineer",
+      "company": "Cloud East",
+      "intro": "Cloud East is looking for a DevOps engineer to run the cloud infrastructure behind high-availability platforms. You will own deployment automation, service monitoring and cloud cost optimisation.",
+      "tasks": [
+        "Build and maintain CI/CD pipelines in GitLab.",
+        "Operate Kubernetes clusters on AWS.",
+        "Set up monitoring and alerting with Prometheus and Grafana.",
+        "Implement security policies and secrets management."
+      ],
+      "requirements": [
+        "At least 3 years of DevOps experience.",
+        "Strong Docker, Kubernetes and Terraform skills.",
+        "Practical Linux networking and security knowledge.",
+        "AWS or CKA certification is a plus."
+      ]
+    }
+  },
+  {
+    "slug": "data-analyst-riyadh",
+    "category": "it-software",
+    "location": "saudi-arabia",
+    "type": "full-time",
+    "salary": "12,000 – 16,000 SAR / month",
+    "salaryAr": "12,000 - 16,000 ريال شهريًا",
+    "apply": "https://example.com/apply/data-analyst",
+    "ar": {
+      "title": "محلل بيانات",
+      "company": "بيانات الخليج",
+      "intro": "يبحث فريق البيانات في بيانات الخليج عن محلل بيانات لتحويل البيانات الخام إلى رؤى تساهم في قرارات الأعمال اليومية، بالتعاون المباشر مع فرق التسويق والعمليات.",
+      "tasks": [
+        "كتابة استعلامات SQL متقدمة وتحليل النتائج.",
+        "بناء لوحات معلومات تفاعلية في Power BI.",
+        "إعداد تقارير دورية عن مؤشرات الأداء الرئيسية.",
+        "تنظيف البيانات والتحقق من جودتها."
+      ],
+      "requirements": [
+        "إجادة SQL وExcel المتقدم.",
+        "خبرة بأدوات التصور مثل Power BI أو Tableau.",
+        "فهم أساسيات الإحصاء وتحليل السلاسل الزمنية.",
+        "دقة عالية في العمل مع الأرقام."
+      ]
+    },
+    "en": {
+      "title": "Data Analyst",
+      "company": "Gulf Data",
+      "intro": "Gulf Data is looking for a data analyst to turn raw data into insights that shape daily business decisions, working directly with marketing and operations teams.",
+      "tasks": [
+        "Write advanced SQL queries and interpret results.",
+        "Build interactive Power BI dashboards.",
+        "Produce recurring KPI reports.",
+        "Clean and validate data quality."
+      ],
+      "requirements": [
+        "Strong SQL and advanced Excel.",
+        "Experience with Power BI or Tableau.",
+        "Understanding of statistics and time-series analysis.",
+        "High attention to detail with numbers."
+      ]
+    }
+  },
+  {
+    "slug": "civil-engineer-jeddah",
+    "category": "engineering",
+    "location": "saudi-arabia",
+    "type": "full-time",
+    "salary": "Negotiable",
+    "salaryAr": "يُحدد في المقابلة",
+    "apply": "https://example.com/apply/civil-engineer",
+    "ar": {
+      "title": "مهندس مدني",
+      "company": "مجموعة البناء الحديث",
+      "intro": "تحتاج مجموعة البناء الحديث إلى مهندس مدني للإشراف على تنفيذ مشاريع سكنية في جدة، ومتابعة الجدول الزمني والجودة والسلامة في الموقع.",
+      "tasks": [
+        "الإشراف اليومي على أعمال التنفيذ في الموقع.",
+        "مراجعة المخططات والكميات مع فريق التصميم.",
+        "إعداد تقارير التقدم ومتابعة المقاولين.",
+        "تطبيق معايير السلامة المهنية."
+      ],
+      "requirements": [
+        "بكالوريوس هندسة مدنية.",
+        "خبرة 4 سنوات في مشاريع المباني.",
+        "إجادة AutoCAD وإعداد التقارير الفنية.",
+        "القدرة على العمل الميداني."
+      ]
+    },
+    "en": {
+      "title": "Civil Engineer",
+      "company": "Modern Construction Group",
+      "intro": "Modern Construction Group needs a civil engineer to supervise residential projects in Jeddah, tracking schedule, quality and on-site safety.",
+      "tasks": [
+        "Supervise daily construction work on site.",
+        "Review drawings and quantities with the design team.",
+        "Prepare progress reports and follow up with contractors.",
+        "Enforce health and safety standards."
+      ],
+      "requirements": [
+        "Bachelor’s degree in civil engineering.",
+        "4 years of experience in building projects.",
+        "Proficiency in AutoCAD and technical reporting.",
+        "Comfortable working on site."
+      ]
+    }
+  },
+  {
+    "slug": "accountant-kuwait",
+    "category": "accounting-finance",
+    "location": "kuwait",
+    "type": "full-time",
+    "salary": "900 – 1,100 KWD / month",
+    "salaryAr": "900 - 1,100 دينار شهريًا",
+    "apply": "mailto:careers@example.com",
+    "ar": {
+      "title": "محاسب عام",
+      "company": "مكتب الأمانة للمحاسبة",
+      "intro": "مطلوب محاسب عام للعمل في مكتب محاسبة بالكويت، مع مسؤولية إعداد القيود الشهرية والتسويات البنكية والإقرارات الضريبية لعملاء المكتب.",
+      "tasks": [
+        "تسجيل القيود اليومية ومراجعة الحسابات.",
+        "إعداد التسويات البنكية وكشوف الرواتب.",
+        "تجهيز الإقرارات الشهرية والسنوية.",
+        "التنسيق مع المراجع الخارجي."
+      ],
+      "requirements": [
+        "بكالوريوس محاسبة أو ما يعادله.",
+        "خبرة سنتين على الأقل في المحاسبة.",
+        "إجادة برامج المحاسبة وExcel.",
+        "إقامة قابلة للنقل في الكويت."
+      ]
+    },
+    "en": {
+      "title": "General Accountant",
+      "company": "Amana Accounting",
+      "intro": "Amana Accounting is hiring a general accountant in Kuwait to handle monthly entries, bank reconciliations and tax filings for the firm’s clients.",
+      "tasks": [
+        "Record daily entries and review ledgers.",
+        "Prepare bank reconciliations and payroll.",
+        "Prepare monthly and annual filings.",
+        "Coordinate with the external auditor."
+      ],
+      "requirements": [
+        "Bachelor’s degree in accounting or equivalent.",
+        "At least 2 years of accounting experience.",
+        "Strong accounting software and Excel skills.",
+        "Transferable residency in Kuwait."
+      ]
+    }
+  },
+  {
+    "slug": "hr-specialist-doha",
+    "category": "admin-secretarial",
+    "location": "qatar",
+    "type": "full-time",
+    "salary": "10,000 – 13,000 QAR / month",
+    "salaryAr": "10,000 - 13,000 ريال قطري",
+    "apply": "https://example.com/apply/hr-specialist",
+    "ar": {
+      "title": "أخصائي موارد بشرية",
+      "company": "المجموعة التجارية القطرية",
+      "intro": "تبحث المجموعة التجارية القطرية عن أخصائي موارد بشرية لإدارة دورة التوظيف الكاملة ومتابعة شؤون الموظفين وفق قانون العمل القطري.",
+      "tasks": [
+        "إعلان الوظائف وفرز السير الذاتية وإجراء المقابلات الأولية.",
+        "إعداد عقود العمل ومتابعة التأشيرات.",
+        "إدارة الحضور والانصراف والإجازات.",
+        "تنفيذ برامج تدريب الموظفين الجدد."
+      ],
+      "requirements": [
+        "خبرة سنتين في الموارد البشرية.",
+        "معرفة بقانون العمل القطري.",
+        "إجادة العربية والإنجليزية.",
+        "مهارات تنظيم وتواصل عالية."
+      ]
+    },
+    "en": {
+      "title": "HR Specialist",
+      "company": "Qatar Trading Group",
+      "intro": "Qatar Trading Group is hiring an HR specialist to manage the full recruitment cycle and employee affairs in line with Qatari labour law.",
+      "tasks": [
+        "Post vacancies, screen CVs and run first interviews.",
+        "Prepare employment contracts and follow up on visas.",
+        "Manage attendance, leave and timekeeping.",
+        "Deliver onboarding programmes."
+      ],
+      "requirements": [
+        "2 years of HR experience.",
+        "Knowledge of Qatari labour law.",
+        "Fluent Arabic and English.",
+        "Strong organisational and communication skills."
+      ]
+    }
+  },
+  {
+    "slug": "sales-representative-cairo",
+    "category": "sales-marketing",
+    "location": "egypt",
+    "type": "full-time",
+    "salary": "8,000 – 12,000 EGP + commission",
+    "salaryAr": "8,000 - 12,000 جنيه + عمولة",
+    "apply": "https://example.com/apply/sales-rep",
+    "ar": {
+      "title": "مندوب مبيعات",
+      "company": "أسواق البركة",
+      "intro": "تسعى أسواق البركة لتوسيع فريق المبيعات في القاهرة، وتحتاج مندوبي مبيعات لديهم قدرة على بناء علاقات طويلة الأمد مع العملاء وتحقيق أهداف شهرية.",
+      "tasks": [
+        "زيارة العملاء المستهدفين وعرض المنتجات.",
+        "إعداد عروض الأسعار ومتابعة الطلبات.",
+        "تحقيق هدف المبيعات الشهري.",
+        "تحديث بيانات العملاء في نظام CRM."
+      ],
+      "requirements": [
+        "خبرة سنة في المبيعات الميدانية.",
+        "رخصة قيادة سارية.",
+        "مهارات إقناع وتفاوض.",
+        "التزام بالمواعيد والتقارير اليومية."
+      ]
+    },
+    "en": {
+      "title": "Sales Representative",
+      "company": "Al Baraka Markets",
+      "intro": "Al Baraka Markets is expanding its Cairo sales team and needs representatives who build long-term customer relationships and hit monthly targets.",
+      "tasks": [
+        "Visit target customers and present products.",
+        "Prepare quotations and follow up on orders.",
+        "Achieve the monthly sales target.",
+        "Keep CRM records up to date."
+      ],
+      "requirements": [
+        "1 year of field sales experience.",
+        "Valid driving licence.",
+        "Persuasion and negotiation skills.",
+        "Reliable with daily reporting."
+      ]
+    }
+  },
+  {
+    "slug": "graphic-designer-amman",
+    "category": "design-creative",
+    "location": "jordan",
+    "type": "part-time",
+    "salary": "400 – 600 JOD / month",
+    "salaryAr": "400 - 600 دينار شهريًا",
+    "apply": "https://example.com/apply/graphic-designer",
+    "ar": {
+      "title": "مصمم جرافيك",
+      "company": "استوديو الإبداع",
+      "intro": "يبحث استوديو الإبداع في عمّان عن مصمم جرافيك بدوام جزئي لتصميم هويات بصرية ومنشورات لوسائل التواصل لعملاء في قطاعي التعليم والتجارة الإلكترونية.",
+      "tasks": [
+        "تصميم منشورات وستوريز متناسقة مع هوية العلامة.",
+        "إعداد ملفات الطباعة بمواصفات صحيحة.",
+        "المساهمة في بناء أدلة الهوية البصرية.",
+        "تعديل التصاميم حسب ملاحظات العملاء."
+      ],
+      "requirements": [
+        "إتقان Adobe Photoshop وIllustrator.",
+        "ملف أعمال يضم أعمالًا حديثة.",
+        "معرفة جيدة بقواعد التصميم والتايبوجرافي.",
+        "القدرة على الالتزام بمواعيد التسليم."
+      ]
+    },
+    "en": {
+      "title": "Graphic Designer",
+      "company": "Creative Studio",
+      "intro": "Creative Studio in Amman is looking for a part-time graphic designer to create brand identities and social content for education and e-commerce clients.",
+      "tasks": [
+        "Design posts and stories consistent with brand identity.",
+        "Prepare print-ready files to spec.",
+        "Help build brand guideline documents.",
+        "Revise designs based on client feedback."
+      ],
+      "requirements": [
+        "Strong Adobe Photoshop and Illustrator skills.",
+        "A portfolio of recent work.",
+        "Solid typography and design fundamentals.",
+        "Reliable with delivery deadlines."
+      ]
+    }
+  },
+  {
+    "slug": "it-specialist-government",
+    "category": "government-jobs",
+    "location": "egypt",
+    "type": "full-time",
+    "salary": "Negotiable",
+    "salaryAr": "يُحدد في المقابلة",
+    "apply": "https://example.com/apply/it-specialist",
+    "ar": {
+      "title": "أخصائي نظم معلومات",
+      "company": "مركز التحول الرقمي الحكومي",
+      "intro": "يعلن مركز التحول الرقمي الحكومي عن حاجة لشغل وظيفة أخصائي نظم معلومات، ضمن فريق دعم الأنظمة الداخلية والخدمات الرقمية للمواطنين.",
+      "tasks": [
+        "دعم المستخدمين وحل مشكلات الأنظمة.",
+        "متابعة النسخ الاحتياطي وسلامة البيانات.",
+        "توثيق الإجراءات الفنية وإعداد الأدلة.",
+        "المشاركة في اختبار الأنظمة الجديدة."
+      ],
+      "requirements": [
+        "بكالوريوس حاسبات ومعلومات أو ما يعادله.",
+        "خبرة سنة في دعم الأنظمة.",
+        "معرفة بأساسيات الشبكات وقواعد البيانات.",
+        "اجتياز اختبارات الجهة الحكومية."
+      ]
+    },
+    "en": {
+      "title": "Information Systems Specialist",
+      "company": "Government Digital Transformation Centre",
+      "intro": "The Government Digital Transformation Centre is hiring an information systems specialist to support internal systems and citizen-facing digital services.",
+      "tasks": [
+        "Support users and resolve system issues.",
+        "Maintain backups and data integrity.",
+        "Document technical procedures and manuals.",
+        "Take part in testing new systems."
+      ],
+      "requirements": [
+        "Bachelor’s degree in computer science or equivalent.",
+        "1 year of systems support experience.",
+        "Networking and database fundamentals.",
+        "Pass the government assessment."
+      ]
+    }
+  },
+  {
+    "slug": "nurse-casablanca",
+    "category": "healthcare",
+    "location": "morocco",
+    "type": "full-time",
+    "salary": "7,000 – 9,000 MAD / month",
+    "salaryAr": "7,000 - 9,000 درهم شهريًا",
+    "apply": "https://example.com/apply/nurse",
+    "ar": {
+      "title": "ممرض / ممرضة",
+      "company": "مستشفى الشفاء",
+      "intro": "يحتاج مستشفى الشفاء في الدار البيضاء إلى ممرضين مؤهلين للعمل في قسم الباطنة، ضمن نظام مناوبات يشمل فترات ليلية.",
+      "tasks": [
+        "متابعة العلامات الحيوية وتنفيذ تعليمات الأطباء.",
+        "تحضير المرضى للفحوصات والإجراءات.",
+        "توثيق الملاحظات في الملف الطبي الإلكتروني.",
+        "التواصل مع فريق الرعاية وأهل المريض."
+      ],
+      "requirements": [
+        "دبلوم تمريض معتمد.",
+        "ترخيص مزاولة المهنة ساري.",
+        "خبرة سنة في بيئة مستشفى.",
+        "إجادة الفرنسية أو العربية."
+      ]
+    },
+    "en": {
+      "title": "Nurse",
+      "company": "Al Shifa Hospital",
+      "intro": "Al Shifa Hospital in Casablanca needs qualified nurses for its internal medicine ward, on a shift pattern that includes nights.",
+      "tasks": [
+        "Monitor vital signs and carry out physician instructions.",
+        "Prepare patients for tests and procedures.",
+        "Record notes in the electronic medical file.",
+        "Communicate with the care team and families."
+      ],
+      "requirements": [
+        "Recognised nursing diploma.",
+        "Valid professional licence.",
+        "1 year of hospital experience.",
+        "French or Arabic proficiency."
+      ]
+    }
+  },
+  {
+    "slug": "frontend-developer-remote",
+    "category": "remote-work",
+    "location": "remote",
+    "type": "freelance",
+    "salary": "$2,000 – $3,500 / month",
+    "salaryAr": "2,000 - 3,500 دولار شهريًا",
+    "apply": "https://example.com/apply/frontend-remote",
+    "ar": {
+      "title": "مطور واجهات أمامية (عن بُعد)",
+      "company": "ريموت لابز",
+      "intro": "تبحث ريموت لابز عن مطور واجهات أمامية محترف للعمل عن بُعد مع فريق موزع بين عدة دول، على منتجات SaaS تخدم آلاف المستخدمين.",
+      "tasks": [
+        "بناء واجهات سريعة ومتوافقة مع الهواتف.",
+        "تحويل تصاميم Figma إلى مكونات قابلة لإعادة الاستخدام.",
+        "تحسين الأداء ودرجات Core Web Vitals.",
+        "المشاركة في مراجعة الأكواد والتخطيط الأسبوعي."
+      ],
+      "requirements": [
+        "خبرة 4 سنوات في JavaScript.",
+        "إتقان React أو Vue وTypeScript.",
+        "فهم قوي لـ HTML الدلالي وإمكانية الوصول.",
+        "ساعات عمل متاحة مع توقيت أوروبا الشرقية."
+      ]
+    },
+    "en": {
+      "title": "Frontend Developer (Remote)",
+      "company": "Remote Labs",
+      "intro": "Remote Labs is hiring an experienced frontend developer to work remotely with a distributed team on SaaS products used by thousands.",
+      "tasks": [
+        "Build fast, responsive interfaces.",
+        "Turn Figma designs into reusable components.",
+        "Improve performance and Core Web Vitals.",
+        "Join code reviews and weekly planning."
+      ],
+      "requirements": [
+        "4 years of JavaScript experience.",
+        "Strong React or Vue and TypeScript.",
+        "Solid semantic HTML and accessibility knowledge.",
+        "Availability overlapping Eastern European hours."
+      ]
+    }
+  },
+  {
+    "slug": "marketing-intern-dubai",
+    "category": "sales-marketing",
+    "location": "uae",
+    "type": "internship",
+    "salary": "3,000 AED / month stipend",
+    "salaryAr": "مكافأة شهرية 3,000 درهم",
+    "apply": "https://example.com/apply/marketing-intern",
+    "ar": {
+      "title": "متدرب تسويق رقمي",
+      "company": "وكالة نمو",
+      "intro": "تفتح وكالة نمو برنامج تدريب لمدة 6 أشهر في التسويق الرقمي، يمنح المتدرب خبرة عملية في إدارة الحملات وتحليل النتائج، مع إمكانية التعيين بعد اجتياز البرنامج.",
+      "tasks": [
+        "مساعدة الفريق في إعداد حملات إعلانية.",
+        "تحليل نتائج الحملات وصياغة تقارير أسبوعية.",
+        "كتابة نصوص إعلانية قصيرة.",
+        "متابعة تفاعل الجمهور على المنصات."
+      ],
+      "requirements": [
+        "حديث التخرج أو طالب في السنة الأخيرة.",
+        "شغف بالتسويق الرقمي والتعلم السريع.",
+        "إجادة العربية والإنجليزية.",
+        "القدرة على العمل 5 أيام أسبوعيًا."
+      ]
+    },
+    "en": {
+      "title": "Digital Marketing Intern",
+      "company": "Growth Agency",
+      "intro": "Growth Agency runs a six-month digital marketing internship with hands-on campaign management and reporting, with the possibility of a full-time offer.",
+      "tasks": [
+        "Help the team set up ad campaigns.",
+        "Analyse campaign results and draft weekly reports.",
+        "Write short ad copy.",
+        "Track audience engagement across platforms."
+      ],
+      "requirements": [
+        "Recent graduate or final-year student.",
+        "Passion for digital marketing and fast learning.",
+        "Fluent Arabic and English.",
+        "Available five days a week."
+      ]
+    }
+  },
+  {
+    "slug": "backend-developer-remote",
+    "category": "it-software",
+    "location": "remote",
+    "type": "full-time",
+    "salary": "$3,000 – $4,500 / month",
+    "salaryAr": "3,000 - 4,500 دولار شهريًا",
+    "apply": "https://example.com/apply/backend-remote",
+    "ar": {
+      "title": "مطور باك إند (عن بُعد)",
+      "company": "فريق أطلس",
+      "intro": "يبحث فريق أطلس عن مطور باك إند لبناء خدمات API تخدم تطبيقات ويب وموبايل، ضمن فريق عمل موزع بالكامل عن بُعد.",
+      "tasks": [
+        "تصميم وبناء واجهات API آمنة وسريعة.",
+        "كتابة اختبارات آلية للخدمات الحرجة.",
+        "تحسين أداء قواعد البيانات والاستعلامات."
+      ],
+      "requirements": [
+        "خبرة 3 سنوات في PHP أو Node.js.",
+        "معرفة قوية بقواعد بيانات MySQL أو PostgreSQL.",
+        "إلمام بـ Docker وبيئات النشر السحابي."
+      ]
+    },
+    "en": {
+      "title": "Backend Developer (Remote)",
+      "company": "Atlas Team",
+      "intro": "Atlas Team is hiring a backend developer to build API services for web and mobile apps on a fully distributed team.",
+      "tasks": [
+        "Design and build secure, fast API endpoints.",
+        "Write automated tests for critical services.",
+        "Optimise database performance and queries."
+      ],
+      "requirements": [
+        "3 years with PHP or Node.js.",
+        "Strong MySQL or PostgreSQL knowledge.",
+        "Comfortable with Docker and cloud deployment."
+      ]
+    }
+  },
+  {
+    "slug": "ui-ux-designer-riyadh",
+    "category": "design-creative",
+    "location": "saudi-arabia",
+    "type": "full-time",
+    "salary": "11,000 – 15,000 SAR / month",
+    "salaryAr": "11,000 - 15,000 ريال شهريًا",
+    "apply": "https://example.com/apply/ui-ux",
+    "ar": {
+      "title": "مصمم تجربة وواجهة مستخدم",
+      "company": "منصة رقمنة",
+      "intro": "تحتاج منصة رقمنة إلى مصمم تجربة وواجهة مستخدم لتحسين رحلة المستخدم في تطبيقها الحكومي والخدمي، بالعمل مع فريق المنتج والتطوير.",
+      "tasks": [
+        "إعداد مخططات رحلة المستخدم والنماذج الأولية.",
+        "بناء مكتبة مكونات متسقة في Figma.",
+        "إجراء اختبارات قابلية الاستخدام وتحليل النتائج."
+      ],
+      "requirements": [
+        "خبرة 3 سنوات في تصميم المنتجات الرقمية.",
+        "إتقان Figma وAuto Layout.",
+        "فهم قوي لمبادئ الوصول والتصميم العربي RTL."
+      ]
+    },
+    "en": {
+      "title": "UI/UX Designer",
+      "company": "Raqmana Platform",
+      "intro": "Raqmana Platform needs a UI/UX designer to improve the user journey across its government and services app, working with product and engineering.",
+      "tasks": [
+        "Map user journeys and build prototypes.",
+        "Maintain a consistent Figma component library.",
+        "Run usability tests and act on the findings."
+      ],
+      "requirements": [
+        "3 years designing digital products.",
+        "Strong Figma and Auto Layout skills.",
+        "Solid accessibility and Arabic RTL understanding."
+      ]
+    }
+  },
+  {
+    "slug": "financial-analyst-dubai",
+    "category": "accounting-finance",
+    "location": "uae",
+    "type": "full-time",
+    "salary": "14,000 – 18,000 AED / month",
+    "salaryAr": "14,000 - 18,000 درهم شهريًا",
+    "apply": "https://example.com/apply/financial-analyst",
+    "ar": {
+      "title": "محلل مالي",
+      "company": "مجموعة الخليج للاستثمار",
+      "intro": "تبحث مجموعة الخليج للاستثمار عن محلل مالي لإعداد النماذج المالية والتقارير الشهرية ودعم قرارات الاستثمار قصيرة وطويلة الأجل.",
+      "tasks": [
+        "بناء نماذج مالية وتوقعات للإيرادات والتكاليف.",
+        "إعداد تقارير الأداء الشهرية للإدارة.",
+        "تحليل الانحرافات وتقديم توصيات عملية."
+      ],
+      "requirements": [
+        "بكالوريوس مالية أو محاسبة.",
+        "خبرة 3 سنوات في التحليل المالي.",
+        "إتقان Excel والمهارات المتقدمة في النمذجة."
+      ]
+    },
+    "en": {
+      "title": "Financial Analyst",
+      "company": "Gulf Investment Group",
+      "intro": "Gulf Investment Group is hiring a financial analyst to build models, prepare monthly reporting and support investment decisions.",
+      "tasks": [
+        "Build financial models and revenue forecasts.",
+        "Prepare monthly performance reports for management.",
+        "Analyse variances and recommend actions."
+      ],
+      "requirements": [
+        "Degree in finance or accounting.",
+        "3 years of financial analysis experience.",
+        "Advanced Excel and modelling skills."
+      ]
+    }
+  },
+  {
+    "slug": "social-media-specialist-cairo",
+    "category": "sales-marketing",
+    "location": "egypt",
+    "type": "full-time",
+    "salary": "9,000 – 13,000 EGP / month",
+    "salaryAr": "9,000 - 13,000 جنيه شهريًا",
+    "apply": "https://example.com/apply/social-media",
+    "ar": {
+      "title": "أخصائي سوشيال ميديا",
+      "company": "وكالة صدى",
+      "intro": "تطلب وكالة صدى أخصائي سوشيال ميديا لإدارة حسابات عملاء في قطاع التجزئة، وبناء خطة محتوى شهرية وتحليل الأداء.",
+      "tasks": [
+        "إعداد خطة محتوى شهرية لكل عميل.",
+        "إدارة النشر والتفاعل اليومي على المنصات.",
+        "تحليل النتائج وإعداد تقارير شهرية."
+      ],
+      "requirements": [
+        "خبرة سنتين في إدارة حسابات السوشيال ميديا.",
+        "كتابة عربية سليمة وأسلوب جذاب.",
+        "إلمام بأدوات التحليل والإعلانات المدفوعة."
+      ]
+    },
+    "en": {
+      "title": "Social Media Specialist",
+      "company": "Sada Agency",
+      "intro": "Sada Agency is hiring a social media specialist to run retail client accounts, build monthly content plans and report on performance.",
+      "tasks": [
+        "Build a monthly content plan per client.",
+        "Manage daily publishing and community replies.",
+        "Analyse results and prepare monthly reports."
+      ],
+      "requirements": [
+        "2 years managing social accounts.",
+        "Excellent Arabic copywriting.",
+        "Familiar with analytics and paid ads."
+      ]
+    }
+  },
+  {
+    "slug": "mechanical-engineer-doha",
+    "category": "engineering",
+    "location": "qatar",
+    "type": "full-time",
+    "salary": "12,000 – 16,000 QAR / month",
+    "salaryAr": "12,000 - 16,000 ريال قطري",
+    "apply": "https://example.com/apply/mechanical-engineer",
+    "ar": {
+      "title": "مهندس ميكانيكا",
+      "company": "شركة الدوحة للمقاولات",
+      "intro": "تحتاج شركة الدوحة للمقاولات مهندس ميكانيكا لمتابعة أنظمة التكييف والسباكة في مشاريع تجارية قيد التنفيذ.",
+      "tasks": [
+        "مراجعة تصاميم الأنظمة الميكانيكية والكميات.",
+        "الإشراف على التركيب والتشغيل التجريبي.",
+        "إعداد تقارير الجودة والسلامة."
+      ],
+      "requirements": [
+        "بكالوريوس هندسة ميكانيكية.",
+        "خبرة 5 سنوات في مشاريع المباني.",
+        "إتقان AutoCAD وقراءة المخططات التنفيذية."
+      ]
+    },
+    "en": {
+      "title": "Mechanical Engineer",
+      "company": "Doha Contracting",
+      "intro": "Doha Contracting needs a mechanical engineer to oversee HVAC and plumbing systems on active commercial projects.",
+      "tasks": [
+        "Review mechanical designs and quantities.",
+        "Supervise installation and commissioning.",
+        "Prepare quality and safety reports."
+      ],
+      "requirements": [
+        "Bachelor’s degree in mechanical engineering.",
+        "5 years on building projects.",
+        "AutoCAD and construction drawing proficiency."
+      ]
+    }
+  },
+  {
+    "slug": "english-teacher-riyadh",
+    "category": "education-training",
+    "location": "saudi-arabia",
+    "type": "part-time",
+    "salary": "90 – 130 SAR / hour",
+    "salaryAr": "90 - 130 ريال للساعة",
+    "apply": "https://example.com/apply/english-teacher",
+    "ar": {
+      "title": "مدرس لغة إنجليزية",
+      "company": "مركز المسار للتدريب",
+      "intro": "يبحث مركز المسار للتدريب عن مدرس لغة إنجليزية بدوام جزئي لتدريس دورات محادثة واختبارات دولية لطلاب من مختلف الأعمار.",
+      "tasks": [
+        "تدريس دورات محادثة بمستويات مختلفة.",
+        "إعداد خطط دروس وأنشطة تفاعلية.",
+        "تقييم تقدم الطلاب وتقديم ملاحظات."
+      ],
+      "requirements": [
+        "إجادة إنجليزية على مستوى متقدم.",
+        "خبرة سنة في التدريس.",
+        "شهادة TEFL أو TESOL ميزة إضافية."
+      ]
+    },
+    "en": {
+      "title": "English Teacher",
+      "company": "Al Masar Training Centre",
+      "intro": "Al Masar Training Centre is hiring a part-time English teacher for conversation and exam preparation courses across age groups.",
+      "tasks": [
+        "Teach conversation courses at mixed levels.",
+        "Prepare lesson plans and interactive activities.",
+        "Assess progress and give feedback."
+      ],
+      "requirements": [
+        "Advanced English proficiency.",
+        "1 year of teaching experience.",
+        "TEFL or TESOL certification is a plus."
+      ]
+    }
+  },
+  {
+    "slug": "customer-support-remote",
+    "category": "remote-work",
+    "location": "remote",
+    "type": "full-time",
+    "salary": "$1,200 – $1,700 / month",
+    "salaryAr": "1,200 - 1,700 دولار شهريًا",
+    "apply": "https://example.com/apply/support-remote",
+    "ar": {
+      "title": "موظف دعم عملاء (عن بُعد)",
+      "company": "ساعدني",
+      "intro": "تبحث منصة ساعدني عن موظفي دعم عملاء للرد على استفسارات المستخدمين بالعربية عبر المحادثة والبريد، بنظام فترات مرنة.",
+      "tasks": [
+        "الرد على استفسارات العملاء خلال وقت الاستجابة المستهدف.",
+        "توثيق المشكلات المتكررة في قاعدة المعرفة.",
+        "تصعيد الحالات التقنية للفريق المختص."
+      ],
+      "requirements": [
+        "كتابة عربية وإنجليزية سليمة.",
+        "سرعة بالطباعة واستخدام أدوات الدعم.",
+        "اتصال إنترنت ثابت ومكان عمل هادئ."
+      ]
+    },
+    "en": {
+      "title": "Customer Support Agent (Remote)",
+      "company": "Saadni",
+      "intro": "Saadni is hiring remote support agents to help users in Arabic over chat and email, with flexible shifts.",
+      "tasks": [
+        "Answer customer questions within the response target.",
+        "Document recurring issues in the knowledge base.",
+        "Escalate technical cases to the right team."
+      ],
+      "requirements": [
+        "Strong Arabic and English writing.",
+        "Fast typing and support tool familiarity.",
+        "Reliable internet and a quiet workspace."
+      ]
+    }
+  },
+  {
+    "slug": "pharmacist-amman",
+    "category": "healthcare",
+    "location": "jordan",
+    "type": "full-time",
+    "salary": "700 – 900 JOD / month",
+    "salaryAr": "700 - 900 دينار شهريًا",
+    "apply": "https://example.com/apply/pharmacist",
+    "ar": {
+      "title": "صيدلي",
+      "company": "صيدلية النخبة",
+      "intro": "تحتاج صيدلية النخبة في عمّان إلى صيدلي مرخّص للعمل في الفترتين الصباحية والمسائية، مع مسؤولية صرف الأدوية ومتابعة المخزون.",
+      "tasks": [
+        "صرف الأدوية وشرح الجرعات للمرضى.",
+        "متابعة المخزون وتواريخ الانتهاء.",
+        "تقديم المشورة الدوائية الأساسية."
+      ],
+      "requirements": [
+        "بكالوريوس صيدلة وترخيص ساري.",
+        "خبرة سنة في العمل الصيدلي.",
+        "مهارات تواصل جيدة مع الجمهور."
+      ]
+    },
+    "en": {
+      "title": "Pharmacist",
+      "company": "Elite Pharmacy",
+      "intro": "Elite Pharmacy in Amman needs a licensed pharmacist for morning and evening shifts, responsible for dispensing and stock control.",
+      "tasks": [
+        "Dispense medication and explain dosage.",
+        "Track stock levels and expiry dates.",
+        "Offer basic pharmaceutical advice."
+      ],
+      "requirements": [
+        "Pharmacy degree and valid licence.",
+        "1 year of pharmacy experience.",
+        "Strong customer communication."
+      ]
+    }
+  },
+  {
+    "slug": "project-manager-kuwait",
+    "category": "admin-secretarial",
+    "location": "kuwait",
+    "type": "full-time",
+    "salary": "1,300 – 1,700 KWD / month",
+    "salaryAr": "1,300 - 1,700 دينار شهريًا",
+    "apply": "https://example.com/apply/project-manager",
+    "ar": {
+      "title": "مدير مشروع",
+      "company": "شركة البناء المتحدة",
+      "intro": "تبحث شركة البناء المتحدة عن مدير مشروع لقيادة تسليم مشروع تجاري متعدد الأطراف، مع مسؤولية الجدول الزمني والميزانية والتنسيق بين الفرق.",
+      "tasks": [
+        "إعداد خطة المشروع ومتابعة المراحل.",
+        "إدارة الميزانية والموردين والعقود.",
+        "تنسيق الاجتماعات وتقارير التقدم للإدارة."
+      ],
+      "requirements": [
+        "خبرة 5 سنوات في إدارة المشاريع.",
+        "معرفة بأدوات التخطيط مثل MS Project.",
+        "مهارات قيادة وتفاوض قوية."
+      ]
+    },
+    "en": {
+      "title": "Project Manager",
+      "company": "United Construction",
+      "intro": "United Construction is hiring a project manager to lead a multi-party commercial delivery, owning schedule, budget and coordination.",
+      "tasks": [
+        "Build the project plan and track milestones.",
+        "Manage budget, vendors and contracts.",
+        "Run meetings and report progress to management."
+      ],
+      "requirements": [
+        "5 years of project management experience.",
+        "Planning tools such as MS Project.",
+        "Strong leadership and negotiation skills."
+      ]
+    }
+  },
+  {
+    "slug": "data-engineer-remote",
+    "category": "it-software",
+    "location": "remote",
+    "type": "full-time",
+    "salary": "$3,500 – $5,000 / month",
+    "salaryAr": "3,500 - 5,000 دولار شهريًا",
+    "apply": "https://example.com/apply/data-engineer",
+    "ar": {
+      "title": "مهندس بيانات (عن بُعد)",
+      "company": "بيانات بلس",
+      "intro": "تبحث بيانات بلس عن مهندس بيانات لبناء خطوط تدفق بيانات موثوقة تغذي لوحات التحليلات وتقارير العملاء.",
+      "tasks": [
+        "بناء وصيانة خطوط ETL/ELT.",
+        "تحسين تكلفة وسرعة الاستعلامات.",
+        "ضمان جودة البيانات ومراقبة الأعطال."
+      ],
+      "requirements": [
+        "خبرة 3 سنوات في هندسة البيانات.",
+        "إتقان SQL وPython وأدوات مثل dbt.",
+        "خبرة مع مستودعات بيانات سحابية."
+      ]
+    },
+    "en": {
+      "title": "Data Engineer (Remote)",
+      "company": "DataPlus",
+      "intro": "DataPlus is hiring a data engineer to build reliable pipelines that power analytics dashboards and client reporting.",
+      "tasks": [
+        "Build and maintain ETL/ELT pipelines.",
+        "Improve query cost and performance.",
+        "Guarantee data quality and monitor failures."
+      ],
+      "requirements": [
+        "3 years of data engineering experience.",
+        "Strong SQL and Python, plus tools like dbt.",
+        "Experience with cloud data warehouses."
+      ]
+    }
+  },
+  {
+    "slug": "motion-designer-tunis",
+    "category": "design-creative",
+    "location": "tunisia",
+    "type": "freelance",
+    "salary": "1,800 – 2,600 TND / month",
+    "salaryAr": "1,800 - 2,600 دينار شهريًا",
+    "apply": "https://example.com/apply/motion-designer",
+    "ar": {
+      "title": "مصمم موشن جرافيك",
+      "company": "استوديو نُقطة",
+      "intro": "يبحث استوديو نُقطة في تونس عن مصمم موشن جرافيك للعمل بنظام العمل الحر على إعلانات قصيرة وفيديوهات شرح لمنتجات رقمية.",
+      "tasks": [
+        "تحريك المشاهد والشعارات وفق دليل الهوية.",
+        "إعداد نسخ متعددة لمقاسات المنصات.",
+        "التنسيق مع كاتب النص والصوت."
+      ],
+      "requirements": [
+        "إتقان After Effects وIllustrator.",
+        "ملف أعمال يضم أعمال موشن حديثة.",
+        "الالتزام بمواعيد التسليم والمراجعات."
+      ]
+    },
+    "en": {
+      "title": "Motion Graphics Designer",
+      "company": "Nokta Studio",
+      "intro": "Nokta Studio in Tunis is hiring a freelance motion designer for short ads and explainer videos for digital products.",
+      "tasks": [
+        "Animate scenes and logos within brand guidelines.",
+        "Export multiple aspect ratios per platform.",
+        "Coordinate with the copywriter and voice talent."
+      ],
+      "requirements": [
+        "Strong After Effects and Illustrator skills.",
+        "A portfolio of recent motion work.",
+        "Reliable with deadlines and revisions."
+      ]
+    }
+  },
+  {
+    "slug": "accounting-intern-bahrain",
+    "category": "accounting-finance",
+    "location": "bahrain",
+    "type": "internship",
+    "salary": "250 BHD / month stipend",
+    "salaryAr": "مكافأة شهرية 250 دينار",
+    "apply": "https://example.com/apply/accounting-intern",
+    "ar": {
+      "title": "متدرب محاسبة",
+      "company": "مكتب المنامة للمحاسبة",
+      "intro": "يفتح مكتب المنامة للمحاسبة برنامج تدريب لمدة 3 أشهر في المحاسبة والمراجعة، بإشراف محاسبين معتمدين.",
+      "tasks": [
+        "مساعدة الفريق في ترحيل القيود.",
+        "تنظيم المستندات والفواتير.",
+        "المشاركة في إعداد كشوف المطابقات."
+      ],
+      "requirements": [
+        "طالب أو حديث التخرج في المحاسبة.",
+        "إجادة Excel وأساسيات المحاسبة.",
+        "دقة عالية والتزام بالمواعيد."
+      ]
+    },
+    "en": {
+      "title": "Accounting Intern",
+      "company": "Manama Accounting Office",
+      "intro": "Manama Accounting Office runs a three-month accounting and audit internship supervised by certified accountants.",
+      "tasks": [
+        "Help the team post journal entries.",
+        "Organise documents and invoices.",
+        "Take part in reconciliation preparation."
+      ],
+      "requirements": [
+        "Accounting student or recent graduate.",
+        "Excel and accounting fundamentals.",
+        "High accuracy and punctuality."
+      ]
+    }
+  }
+]
