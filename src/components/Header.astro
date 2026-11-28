@@ -60,7 +60,7 @@ const legalLinks = [
                 <a
                   class="autojobs-lang"
                   href={ctx.switchUrl}
-                  aria-label={t('switch_language')}
+                  aria-label={`${t('switch_language')} ${lang === 'ar' ? 'AR | EN' : 'EN | AR'}`}
                   title={t('switch_language')}
                 >
                   <Icon name="globe" size={16} />
@@ -151,7 +151,7 @@ const legalLinks = [
         <a
           class="autojobs-lang"
           href={ctx.switchUrl}
-          aria-label={t('switch_language')}
+          aria-label={`${t('switch_language')} ${lang === 'ar' ? 'AR | EN' : 'EN | AR'}`}
           title={t('switch_language')}
         >
           <Icon name="globe" size={16} />

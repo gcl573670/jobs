@@ -29,9 +29,10 @@ const url = articleUrl(article, lang);
 const data = articleLang(article, lang);
 const excerpt = trimWords(data.excerpt, words);
 const Heading = `h${level}` as 'h2' | 'h3';
-const keyword = [data.title, data.excerpt, data.content, article.ar.title, article.ar.excerpt, article.ar.content]
-  .join(' ')
-  .toLowerCase();
+const keyword = [
+  article.ar.title, article.ar.excerpt, article.ar.content,
+  article.en.title, article.en.excerpt, article.en.content,
+].join(' ').toLowerCase();
 ---
 
 <article

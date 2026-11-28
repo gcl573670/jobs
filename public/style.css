@@ -27,7 +27,7 @@ Tags: blog, news, right-sidebar, custom-colors, custom-logo, custom-menu, featur
 	--autojobs-bg: #f8fafc;
 	--autojobs-card: #ffffff;
 	--autojobs-text: #1e293b;
-	--autojobs-muted: #64748b;
+	--autojobs-muted: #606b80; /* was #64748b (4.41:1 on muted bg — WCAG AA needs 4.5) */
 	--autojobs-border: #e2e8f0;
 	--autojobs-border-strong: #cbd5e1;
 	--autojobs-header-bg: rgba(255, 255, 255, 0.94);

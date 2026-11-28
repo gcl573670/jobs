@@ -428,12 +428,7 @@
 		} );
 
 		if ( ! keyword ) {
-			if ( summary ) {
-				summary.textContent = strings.searchFound
-					? format( strings.searchFound, number( jobsGrid.children.length ), term )
-					: summary.textContent;
-			}
-
+			// No query — show everything with the default summary text.
 			if ( postsSection ) {
 				postsSection.hidden = false;
 			}
@@ -544,9 +539,16 @@
 	 * ---------------------------------------------------------------- */
 	function copyText( text ) {
 		if ( navigator.clipboard && window.isSecureContext ) {
-			return navigator.clipboard.writeText( text );
+			return navigator.clipboard.writeText( text ).catch( function () {
+				// Permission/focus denied — fall back to execCommand.
+				return copyTextLegacy( text );
+			} );
 		}
 
+		return copyTextLegacy( text );
+	}
+
+	function copyTextLegacy( text ) {
 		return new Promise( function ( resolve, reject ) {
 			var area = document.createElement( 'textarea' );
 			area.value = text;
