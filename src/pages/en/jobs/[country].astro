@@ -1,0 +1,50 @@
+---
+/**
+ * Country job archive (English) — /en/jobs/[country]/
+ * Mirror of the Arabic country pages; same coverage/empty/noindex rules.
+ */
+import Base from '../../../layouts/Base.astro';
+import AggView from '../../../components/AggView.astro';
+import { makeCtx } from '../../../lib/ctx';
+import { buildSection, countryRoutes, SECTIONS } from '../../../lib/agg-pages';
+import { countryBySlug, filterAgg, aggJobs, JOB_TYPES } from '../../../data/aggregator';
+
+export function getStaticPaths() {
+  return countryRoutes();
+}
+
+const { country: slug } = Astro.params as { country: string };
+const country = countryBySlug(slug);
+
+const lang = 'en' as const;
+const current = `/jobs/${slug}/`;
+const ctx = makeCtx(lang, current);
+
+const countryName = country ? (lang === 'ar' ? country.name_ar : country.name_en) : '';
+const section = buildSection(ctx, SECTIONS.jobs, { countrySlug: slug });
+const count = filterAgg(aggJobs, { type: JOB_TYPES, country: country?.code ?? 'XX' }).length;
+const noindex = count === 0;
+const title = countryName ? `${ctx.t('nav_jobs')} — ${countryName}` : section.title;
+const description = countryName
+  ? `${ctx.t('job_archive_text')} ${countryName}.`
+  : section.description;
+---
+
+<Base lang={lang} current={current} title={title} description={description} noindex={noindex}>
+  <AggView
+    ctx={ctx}
+    title={title}
+    description={description}
+    items={section.items}
+    itemsTrail={[
+      { label: ctx.t('nav_home'), url: '/en/' },
+      { label: ctx.t('nav_jobs'), url: ctx.u('/jobs/') },
+      { label: countryName },
+    ]}
+    selected={section.selected}
+    showCategory={section.showCategory}
+    showCountry={false}
+    showFilter={section.showFilter}
+    emptyVariant="country"
+  />
+</Base>

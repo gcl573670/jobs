@@ -7,6 +7,8 @@ import { allJobs } from '../lib/jobs';
 import { allArticles, blogTerms } from '../lib/articles';
 import { jobCategories, jobLocations, jobTypes } from '../data/terms';
 import { legalMap, type LegalKey } from '../data/site';
+import { SECTIONS } from '../lib/agg-pages';
+import { aggCountries, filterAgg, aggJobs, JOB_TYPES, indexableForKinds } from '../data/aggregator';
 
 const escapeXml = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -26,6 +28,23 @@ export const GET: APIRoute = () => {
   for (const key of Object.keys(legalMap) as LegalKey[]) {
     pairs.push([`/${legalMap[key].ar}/`, `/en/${legalMap[key].en}/`]);
   }
+
+  // Aggregator section pages — only index a section when it has real content
+  // (thin/empty pages are excluded, spec §12).
+  for (const spec of Object.values(SECTIONS)) {
+    if (spec.key === 'jobs') continue; // /jobs/ already in the base pairs
+    if (indexableForKinds(spec.types)) pairs.push([spec.path, `/en${spec.path}`]);
+  }
+
+  // Country pages — only when the country has verified listings.
+  for (const country of aggCountries) {
+    if (country.pseudo) continue;
+    if (filterAgg(aggJobs, { type: JOB_TYPES, country: country.code }).length > 0) {
+      pairs.push([`/jobs/${country.slug}/`, `/en/jobs/${country.slug}/`]);
+    }
+  }
+
+  // NOTE: /search/ and /en/search/ are intentionally excluded (noindex).
 
   const urls: string[] = [];
 

@@ -12,6 +12,7 @@
     "test": "node scripts/run-tests.mjs",
     "test:api": "node scripts/test-api.mjs",
     "test:worker": "node scripts/test-worker.mjs",
+    "test:frontend": "node scripts/test-frontend.mjs",
     "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {

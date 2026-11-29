@@ -284,6 +284,94 @@ export const strings: Dict = {
     en: 'We never charge applicants. Content is informational; always verify each job at its official source.',
   },
   search_site: { ar: 'بحث في الموقع', en: 'Search the site' },
+
+  /* Aggregator (Phase 4) — Arabic-first section pages */
+  nav_remote: { ar: 'وظائف عن بُعد', en: 'Remote Jobs' },
+  nav_government: { ar: 'وظائف حكومية', en: 'Government' },
+  nav_scholarships: { ar: 'المنح الدراسية', en: 'Scholarships' },
+  nav_training: { ar: 'التدريب والدورات', en: 'Training' },
+  nav_news: { ar: 'أخبار سوق العمل', en: 'News' },
+
+  remote_title: { ar: 'وظائف عن بُعد', en: 'Remote Jobs' },
+  remote_text: {
+    ar: 'فرص عمل عن بُعد من مصادر موثوقة، مرتّبة حسب الدولة والتصنيف وقابلة للتصفية لحظيًا.',
+    en: 'Remote opportunities from trusted sources, filterable by country and category.',
+  },
+  government_title: { ar: 'الوظائف الحكومية', en: 'Government Jobs' },
+  government_text: {
+    ar: 'إعلانات التوظيف الحكومي من بوابات رسمية — يُتاح التقديم دائمًا عبر رابط المصدر الرسمي.',
+    en: 'Government vacancies from official portals — applications always go through the official source link.',
+  },
+  scholarships_title: { ar: 'المنح الدراسية', en: 'Scholarships' },
+  scholarships_text: {
+    ar: 'منح دراسية وبرامج تمويل من جهات رسمية وموثوقة، مع رابط التقديم الأصلي لكل فرصة.',
+    en: 'Scholarships and funding programmes from official institutions, each with its original application link.',
+  },
+  training_title: { ar: 'التدريب والدورات', en: 'Training & Courses' },
+  training_text: {
+    ar: 'فرص تدريب ودورات تطويرية من مصادر موثوقة، مع رابط المصدر لكل فرصة.',
+    en: 'Training and development opportunities from trusted sources, each linking to the original source.',
+  },
+  news_title: { ar: 'أخبار سوق العمل', en: 'Labour Market News' },
+  news_text: {
+    ar: 'أخبار التوظيف وسوق العمل من مصادر إخبارية رسمية — نعرض العنوان والمقتطف والرابط فقط.',
+    en: 'Employment and labour-market headlines from official news sources — title, excerpt and link only.',
+  },
+
+  /* Filters */
+  filter_country: { ar: 'الدولة', en: 'Country' },
+  filter_remote: { ar: 'العمل عن بُعد', en: 'Remote only' },
+  filter_employment: { ar: 'نوع الدوام', en: 'Employment' },
+  filter_sort: { ar: 'الترتيب', en: 'Sort' },
+  sort_newest: { ar: 'الأحدث أولًا', en: 'Newest first' },
+  sort_oldest: { ar: 'الأقدم أولًا', en: 'Oldest first' },
+  all_countries: { ar: 'كل الدول', en: 'All countries' },
+  employment_full_time: { ar: 'دوام كامل', en: 'Full-time' },
+  employment_part_time: { ar: 'دوام جزئي', en: 'Part-time' },
+  employment_contract: { ar: 'عقد', en: 'Contract' },
+  employment_internship: { ar: 'تدريب', en: 'Internship' },
+  employment_volunteer: { ar: 'تطوع', en: 'Volunteer' },
+  employment_any: { ar: 'كل الأنواع', en: 'Any type' },
+
+  /* Listing cards (aggregated) */
+  via_attribution: { ar: '%s', en: '%s' },
+  no_salary: { ar: 'الراتب غير معلن', en: 'Salary not disclosed' },
+  remote_badge: { ar: 'عن بُعد', en: 'Remote' },
+  government_badge: { ar: 'حكومي', en: 'Government' },
+  machine_translated: { ar: 'ترجمة آلية', en: 'Machine translation' },
+  posted_on: { ar: 'نُشر في %s', en: 'Posted on %s' },
+  license_note: { ar: 'الترخيص: %s', en: 'Licence: %s' },
+
+  /* Empty states */
+  agg_empty_title: { ar: 'لا توجد فرص متاحة حاليًا', en: 'No opportunities right now' },
+  agg_empty_text: {
+    ar: 'لا توجد نتائج للاستعلام الحالي. جرّب تغيير الفلاتر أو عد لاحقًا — تُحدَّث البيانات تلقائيًا.',
+    en: 'Nothing matches the current query. Try different filters or check back later — data updates automatically.',
+  },
+  agg_empty_country_title: { ar: 'لا توجد وظائف موثّقة لهذه الدولة بعد', en: 'No verified listings for this country yet' },
+  agg_empty_country_text: {
+    ar: 'الغطاء يعتمد على مصادر فعلية فقط — لا نعرض أي وظائف غير موثّقة. تصفح جميع الوظائف أو اختر دولة أخرى.',
+    en: 'Coverage only reflects verified sources — we never show unverified listings. Browse all jobs or pick another country.',
+  },
+  agg_empty_filters_title: { ar: 'لا نتائج بهذه الفلاتر', en: 'No results with these filters' },
+  agg_empty_filters_text: {
+    ar: 'جرّب كلمات أقصر أو أزل بعض الفلاتر لتوسيع النتائج.',
+    en: 'Try shorter keywords or clear some filters to widen the results.',
+  },
+  agg_load_more: { ar: 'عرض المزيد', en: 'Load more' },
+  agg_showing: { ar: 'عرض %1$s–%2$s من %3$s', en: 'Showing %1$s–%2$s of %3$s' },
+  agg_count_items: { ar: '%s فرصة', en: '%s opportunities' },
+  agg_count_news: { ar: '%s خبر', en: '%s news items' },
+  agg_results_for: { ar: 'نتائج: %s', en: 'Results: %s' },
+  agg_no_results: { ar: 'لا نتائج', en: 'No results' },
+  agg_retry: { ar: 'تعذّر تحميل البيانات', en: 'Could not load data' },
+  agg_source_attribution: { ar: 'المصدر: %s', en: 'Source: %s' },
+  agg_unverified_coverage: {
+    ar: 'تُعرض الدول وفق تغطية مصادر موثّقة فقط.',
+    en: 'Countries reflect verified source coverage only.',
+  },
+  agg_view_details: { ar: 'التفاصيل', en: 'Details' },
+  agg_updated: { ar: 'آخر تحديث للبيانات: %s', en: 'Data last updated: %s' },
 };
 
 /**

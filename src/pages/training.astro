@@ -1,0 +1,28 @@
+---
+/** Training & courses (Arabic) — /training/ */
+import Base from '../layouts/Base.astro';
+import AggView from '../components/AggView.astro';
+import { makeCtx } from '../lib/ctx';
+import { buildSection, SECTIONS } from '../lib/agg-pages';
+
+const lang = 'ar' as const;
+const current = '/training/';
+const ctx = makeCtx(lang, current);
+const section = buildSection(ctx, SECTIONS.training);
+---
+
+<Base lang={lang} current={current} title={section.title} description={section.description}>
+  <AggView
+    ctx={ctx}
+    title={section.title}
+    description={section.description}
+    items={section.items}
+    itemsTrail={[{ label: ctx.t('nav_home'), url: '/' }, { label: section.title }]}
+    pinnedType={section.pinnedType}
+    selected={section.selected}
+    showCategory={section.showCategory}
+    showCountry={section.showCountry}
+    showFilter={section.showFilter}
+    emptyVariant={section.emptyVariant}
+  />
+</Base>

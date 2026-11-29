@@ -76,6 +76,10 @@ async function fetchCatsAndCountries() {
     fetchJson(new URL('/api/countries', base).toString()).catch(() => null),
     fetchJson(new URL('/api/stats', base).toString()).catch(() => null),
   ]);
+  // Countries file is written separately (it seeds the static country routes).
+  if (countries?.ok) {
+    await fs.writeFile(path.join(OUT_DIR, 'countries.json'), JSON.stringify(countries.data, null, 0));
+  }
   return {
     categories: cats?.ok ? cats.data : [],
     countries: countries?.ok ? countries.data : [],

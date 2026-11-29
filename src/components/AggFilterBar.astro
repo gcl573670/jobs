@@ -1,0 +1,146 @@
+---
+/**
+ * Aggregator filter bar (Phase 4) — search + country + category + remote +
+ * employment + sort, wired to the EXISTING client filter pipeline
+ * (data-autojobs-filter + main.js `state()` reads `s`, `job_category`,
+ * `job_location`, `job_type`). New controls (remote/employment/sort) live in
+ * data-extra-* attributes so main.js can pick them up after a small additive
+ * hook — see the `data-autojobs-agg-filters` block at the bottom of the page.
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import { aggCategories, aggCountries } from '../data/aggregator';
+
+interface Props {
+  ctx: Ctx;
+  /** Fixed content type (e.g. scholarship) — rendered as a hidden field. */
+  pinnedType?: string;
+  /** Pre-selected values from the page (country slug on /jobs/egypt/ etc.). */
+  selected?: { country?: string; category?: string };
+  keyword?: string;
+  /** Show country/category selects (news pages skip category). */
+  showCategory?: boolean;
+  showCountry?: boolean;
+  formAction?: string;
+}
+
+const {
+  ctx,
+  pinnedType,
+  selected = {},
+  keyword = '',
+  showCategory = true,
+  showCountry = true,
+  formAction,
+} = Astro.props;
+const { t, lang } = ctx;
+
+const countries = aggCountries.filter((c) => !c.pseudo);
+const categories = aggCategories;
+const action = formAction ?? ctx.u('/jobs/');
+
+const employmentOptions = ['any', 'full_time', 'part_time', 'contract', 'internship', 'volunteer'];
+---
+
+<form
+  class="autojobs-filter autojobs-agg-filter"
+  role="search"
+  method="get"
+  action={action}
+  data-autojobs-filter
+  data-agg="1"
+>
+  <div class="autojobs-filter__field autojobs-filter__field--keyword">
+    <label class="autojobs-filter__label" for="autojobs-keyword">{t('filter_search_label')}</label>
+    <div class="autojobs-filter__control">
+      <Icon name="search" size={18} />
+      <input
+        type="search"
+        id="autojobs-keyword"
+        name="s"
+        value={keyword}
+        placeholder={t('filter_keyword_ph')}
+        autocomplete="off"
+      />
+    </div>
+  </div>
+
+  {
+    showCountry && (
+      <div class="autojobs-filter__field">
+        <label class="autojobs-filter__label" for="autojobs-country">{t('filter_country')}</label>
+        <div class="autojobs-filter__control">
+          <Icon name="map-pin" size={18} />
+          <select id="autojobs-country" name="job_location">
+            <option value="">{t('all_countries')}</option>
+            {countries.map((country) => (
+              <option value={country.code} selected={selected.country === country.code}>
+                {lang === 'ar' ? country.name_ar : country.name_en}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    showCategory && (
+      <div class="autojobs-filter__field">
+        <label class="autojobs-filter__label" for="autojobs-category">{t('filter_category')}</label>
+        <div class="autojobs-filter__control">
+          <Icon name="briefcase" size={18} />
+          <select id="autojobs-category" name="job_category">
+            <option value="">{t('all_categories')}</option>
+            {categories.map((category) => (
+              <option value={category.slug} selected={selected.category === category.slug}>
+                {lang === 'ar' ? category.name_ar : category.name_en}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="autojobs-filter__field">
+    <label class="autojobs-filter__label" for="autojobs-employment">{t('filter_employment')}</label>
+    <div class="autojobs-filter__control">
+      <Icon name="clock" size={18} />
+      <select id="autojobs-employment" name="job_type" data-agg-employment>
+        {employmentOptions.map((option) => (
+          <option value={option === 'any' ? '' : option}>{t(`employment_${option}`)}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="autojobs-filter__field">
+    <label class="autojobs-filter__label" for="autojobs-sort">{t('filter_sort')}</label>
+    <div class="autojobs-filter__control">
+      <Icon name="sliders" size={18} />
+      <select id="autojobs-sort" name="sort" data-agg-sort>
+        <option value="newest">{t('sort_newest')}</option>
+        <option value="oldest">{t('sort_oldest')}</option>
+      </select>
+    </div>
+  </div>
+
+  <label class="autojobs-agg-check">
+    <input type="checkbox" name="remote" value="1" data-agg-remote />
+    <span>{t('filter_remote')}</span>
+  </label>
+
+  <div class="autojobs-filter__actions">
+    <button type="submit" class="autojobs-btn autojobs-btn--primary">
+      <Icon name="search" size={18} />
+      <span>{t('search')}</span>
+    </button>
+    <button type="button" class="autojobs-filter__reset" data-autojobs-reset hidden>
+      <Icon name="refresh" size={16} />
+      <span>{t('reset')}</span>
+    </button>
+    {pinnedType && <input type="hidden" name="content_type" value={pinnedType} />}
+    <input type="hidden" name="autojobs_live" value="1" />
+  </div>
+</form>

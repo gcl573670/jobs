@@ -1,0 +1,184 @@
+---
+/**
+ * Aggregated listing card (Phase 4) — same design system as JobCard but for
+ * records that come from the public API snapshot (src/data/aggregator.ts).
+ *
+ * - Bilingual title (title_ar preferred when lang is ar; original preserved)
+ * - Original source attribution + direct application/source link (always)
+ * - Source licence note when present
+ * - Client-side filter data-attrs (data-filter-card / data-keyword / …) so the
+ *   existing main.js filter/search pipeline works unchanged.
+ * - No JobPosting markup (added on the detail page only where permitted).
+ */
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import type { AggItem } from '../data/aggregator';
+import { categoryName, countryName } from '../data/aggregator';
+import { fmtDate, timeAgo } from '../lib/dates';
+import { normalizeArabic } from '../lib/arabic';
+
+interface Props {
+  ctx: Ctx;
+  item: AggItem;
+  filterable?: boolean;
+}
+
+const { ctx, item, filterable = false } = Astro.props;
+const { lang, t } = ctx;
+
+const title = lang === 'ar' && item.title_ar ? item.title_ar : item.title;
+const company = item.company ?? (item.source.name || t('company_unknown'));
+const countryLabel = countryName(item.country, lang);
+const categoryLabel = categoryName(item.category, lang);
+const isNews = item.type === 'news';
+const excerptRaw = lang === 'ar' && item.description_ar ? item.description_ar : item.description;
+const excerpt = excerptRaw ? excerptRaw.slice(0, lang === 'ar' ? 240 : 220) : '';
+
+const salaryText = item.salary
+  ? (item.salary.text ??
+    [item.salary.min != null ? `${item.salary.min}` : null, item.salary.max != null ? `-${item.salary.max}` : null, item.salary.currency]
+      .filter(Boolean)
+      .join(' '))
+  : '';
+
+const applyUrl = item.application_url || item.original_url;
+const published = item.published_at ? new Date(item.published_at) : null;
+
+const locationLabel = [item.city, countryLabel].filter(Boolean).join('، ');
+const typeLabel =
+  item.type === 'government_job'
+    ? t('government_badge')
+    : item.type === 'remote_job' || item.remote
+      ? t('remote_badge')
+      : item.employment_type
+        ? t(`employment_${item.employment_type}`)
+        : '';
+
+// data-keyword is normalized with Arabic folding so client search matches
+// أ/إ/آ→ا, ي/ى, diacritics — mirrors worker/src/arabic.ts.
+const keyword = normalizeArabic(
+  [
+    title, item.title ?? '', item.title_ar ?? '', company, categoryLabel,
+    countryLabel, item.city ?? '', typeLabel, salaryText, item.description ?? '',
+  ].join(' '),
+);
+---
+
+<article
+  class:list={['autojobs-job-card', item.status === 'expired' && 'is-expired']}
+  data-filter-card={filterable ? '' : undefined}
+  data-category={filterable ? (item.category ?? '') : undefined}
+  data-location={filterable ? (item.city ?? countryLabel) : undefined}
+  data-type={filterable ? (typeLabel || item.employment_type || '') : undefined}
+  data-keyword={filterable ? keyword : undefined}
+  data-remote={item.remote ? '1' : '0'}
+  data-published={item.published_at ?? ''}
+>
+  {
+    isNews ? (
+      <span class="autojobs-job-card__cover" aria-hidden="true">
+        <svg class="autojobs-job-visual autojobs-job-visual--compact" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" role="img" aria-label={title}>
+          <defs>
+            <linearGradient id={`news-${item.id}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1e1b4b" />
+              <stop offset="0.55" stop-color="#4f46e5" />
+              <stop offset="1" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="630" fill={`url(#news-${item.id})`} />
+          <g transform="translate(535 171) scale(5.45)" fill="none" stroke="#fff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />
+            <path d="M5 12a7 7 0 0 1 7 7" />
+            <path d="M5 5a14 14 0 0 1 14 14" />
+          </g>
+        </svg>
+      </span>
+    ) : (
+      <a class="autojobs-job-card__cover" href={applyUrl} target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true">
+        <span class="autojobs-agg-cover" aria-hidden="true">
+          <Icon name={item.type === 'government_job' ? 'building' : item.type === 'scholarship' ? 'graduation-cap' : 'briefcase'} size={34} />
+        </span>
+      </a>
+    )
+  }
+
+  {item.status === 'expired' && <span class="autojobs-job-card__ribbon">{t('expired')}</span>}
+
+  <div class="autojobs-job-card__body">
+    <div class="autojobs-job-card__top">
+      <span class="autojobs-job-card__logo autojobs-agg-logo" aria-hidden="true">
+        <Icon name={isNews ? 'rss' : item.type === 'scholarship' ? 'graduation-cap' : 'briefcase'} size={22} />
+      </span>
+
+      <div class="autojobs-job-card__head">
+        <h3 class="autojobs-job-card__title">
+          {isNews ? (
+            <a href={item.original_url} target="_blank" rel="noopener nofollow">{title}</a>
+          ) : (
+            <a href={applyUrl} target="_blank" rel="noopener nofollow">{title}</a>
+          )}
+        </h3>
+        <p class="autojobs-job-card__company">
+          <Icon name="building" size={15} />
+          <span>{company}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="autojobs-job-card__badges">
+      {locationLabel && (
+        <span class="autojobs-badge autojobs-badge--location">
+          <Icon name="map-pin" size={14} />
+          <span>{locationLabel}</span>
+        </span>
+      )}
+      {typeLabel && (
+        <span class="autojobs-badge autojobs-badge--type">
+          <Icon name="clock" size={14} />
+          <span>{typeLabel}</span>
+        </span>
+      )}
+      {salaryText && (
+        <span class="autojobs-badge autojobs-badge--salary">
+          <Icon name="money" size={14} />
+          <span>{salaryText}</span>
+        </span>
+      )}
+      {item.category && categoryLabel && (
+        <span class="autojobs-badge autojobs-badge--category">
+          <Icon name="tag" size={14} />
+          <span>{categoryLabel}</span>
+        </span>
+      )}
+    </div>
+
+    {excerpt && <p class="autojobs-job-card__excerpt">{excerpt}{excerptRaw && excerptRaw.length > excerpt.length ? '…' : ''}</p>}
+
+    {
+      item.translation_status === 'machine' && (
+        <span class="autojobs-agg-mt">{t('machine_translated')}</span>
+      )
+    }
+
+    <div class="autojobs-job-card__footer">
+      <span class="autojobs-job-card__time">
+        <Icon name="clock" size={14} />
+        <span>
+          {published ? t('posted_ago').replace('%s', timeAgo(published, lang)) : t('not_specified')}
+        </span>
+      </span>
+      <a class="autojobs-btn autojobs-btn--sm autojobs-btn--outline" href={applyUrl} target="_blank" rel="noopener nofollow">
+        <span>{isNews ? t('visit_source') : t('agg_view_details')}</span>
+        <Icon name="external" size={15} />
+      </a>
+    </div>
+
+    <div class="autojobs-agg-source">
+      <Icon name="shield" size={13} />
+      <span>
+        {t('agg_source_attribution').replace('%s', item.source.attribution || item.source.name)}
+        {item.source.license && <span class="autojobs-agg-license"> · {item.source.license}</span>}
+      </span>
+    </div>
+  </div>
+</article>

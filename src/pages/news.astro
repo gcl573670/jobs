@@ -1,0 +1,27 @@
+---
+/** Labour-market news (Arabic) — /news/ (title + excerpt + link only). */
+import Base from '../layouts/Base.astro';
+import AggView from '../components/AggView.astro';
+import { makeCtx } from '../lib/ctx';
+import { buildSection, SECTIONS } from '../lib/agg-pages';
+
+const lang = 'ar' as const;
+const current = '/news/';
+const ctx = makeCtx(lang, current);
+const section = buildSection(ctx, SECTIONS.news);
+---
+
+<Base lang={lang} current={current} title={section.title} description={section.description}>
+  <AggView
+    ctx={ctx}
+    title={section.title}
+    description={section.description}
+    items={section.items}
+    itemsLabel={section.items.length ? ctx.t('agg_count_news').replace('%s', String(section.items.length)) : undefined}
+    itemsTrail={[{ label: ctx.t('nav_home'), url: '/' }, { label: section.title }]}
+    showCategory={false}
+    showCountry={false}
+    showFilter={false}
+    emptyVariant={section.emptyVariant}
+  />
+</Base>

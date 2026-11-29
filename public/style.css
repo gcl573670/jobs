@@ -41,9 +41,14 @@ Tags: blog, news, right-sidebar, custom-colors, custom-logo, custom-menu, featur
 	--autojobs-font-head: "Cairo", "Segoe UI", system-ui, sans-serif;
 	--autojobs-font-body: "Tajawal", "Segoe UI", system-ui, sans-serif;
 	--autojobs-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+	/* Native form controls (select option popups, scrollbars, form fields) —
+	   forces the UA to render them in the current colour scheme so dropdown
+	   text is never dark-on-dark (dark mode) or light-on-light. */
+	color-scheme: light;
 }
 
 [data-theme="dark"] {
+	color-scheme: dark;
 	--autojobs-primary: #818cf8;
 	--autojobs-primary-600: #a5b4fc;
 	--autojobs-primary-050: #221b4a;
@@ -61,6 +66,130 @@ Tags: blog, news, right-sidebar, custom-colors, custom-logo, custom-menu, featur
 	--autojobs-footer-text: #c9d8e8;
 	--autojobs-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
 	--autojobs-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Readable OS dropdown (<option> popup) in both schemes.
+   The popup is UA-rendered and can't inherit page vars reliably, so set the
+   field/background explicitly per theme. */
+select {
+	background-color: var(--autojobs-card);
+	color: var(--autojobs-text);
+}
+
+[data-theme="dark"] select {
+	background-color: #171130;
+	color: #e7eef8;
+}
+
+[data-theme="dark"] select option {
+	background-color: #171130;
+	color: #e7eef8;
+}
+
+[data-theme="dark"] optgroup {
+	background-color: #171130;
+	color: #c9d8e8;
+}
+
+/* Keep the closed-state text readable if a UA forces its own popup colours. */
+[data-theme="dark"] .autojobs-filter__control select {
+	color: var(--autojobs-text);
+}
+
+/* Aggregator filter extras (checkbox, sort/employment selects). */
+.autojobs-agg-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.86rem;
+	color: var(--autojobs-text);
+	cursor: pointer;
+	user-select: none;
+	align-self: end;
+	padding-bottom: 14px;
+	white-space: nowrap;
+}
+
+.autojobs-agg-check input {
+	width: 18px;
+	height: 18px;
+	accent-color: var(--autojobs-primary);
+	cursor: pointer;
+}
+
+.autojobs-agg-filter {
+	grid-template-columns: 1.4fr repeat(4, 1fr) auto auto;
+}
+
+.autojobs-agg-source {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px dashed var(--autojobs-border);
+	font-size: 0.74rem;
+	color: var(--autojobs-muted);
+	line-height: 1.6;
+}
+
+.autojobs-agg-source .autojobs-icon {
+	margin-top: 3px;
+	flex: 0 0 auto;
+	color: var(--autojobs-primary);
+}
+
+.autojobs-agg-license {
+	opacity: 0.85;
+}
+
+.autojobs-agg-mt {
+	display: inline-block;
+	margin-top: 8px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--autojobs-accent-600);
+	background: var(--autojobs-accent-050);
+	border: 1px solid var(--autojobs-border);
+	border-radius: 999px;
+	padding: 2px 10px;
+}
+
+.autojobs-agg-cover {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	min-height: 120px;
+	background: linear-gradient(135deg, var(--autojobs-primary-050), var(--autojobs-accent-050));
+	color: var(--autojobs-primary);
+}
+
+.autojobs-agg-logo {
+	color: var(--autojobs-primary);
+}
+
+.autojobs-agg-updated {
+	font-size: 0.78rem;
+	color: var(--autojobs-muted);
+	margin: -8px 0 14px;
+}
+
+.autojobs-agg-note {
+	font-size: 0.8rem;
+	max-width: 52ch;
+}
+
+@media (max-width: 900px) {
+	.autojobs-agg-filter {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.autojobs-agg-check {
+		padding-bottom: 0;
+		grid-column: 1 / -1;
+	}
 }
 
 /* ==========================================================================

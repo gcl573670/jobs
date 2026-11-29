@@ -13,6 +13,7 @@ const root = path.join(__dirname, '..');
 const suites = [
   ['worker', path.join(__dirname, 'test-worker.mjs')],
   ['api', path.join(__dirname, 'test-api.mjs')],
+  ['frontend', path.join(__dirname, 'test-frontend.mjs')],
 ];
 
 function run(script) {

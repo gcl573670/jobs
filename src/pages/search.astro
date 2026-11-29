@@ -22,7 +22,7 @@ const jobs = liveJobs();
 const articles = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime());
 ---
 
-<Base lang={lang} current={current} title={ctx.t('search_title')} description={ctx.t('search_placeholder')}>
+<Base lang={lang} current={current} title={ctx.t('search_title')} description={ctx.t('search_placeholder')} noindex={true}>
   <div class="autojobs-page-head">
     <div class="autojobs-container">
       <Breadcrumbs ctx={ctx} items={[

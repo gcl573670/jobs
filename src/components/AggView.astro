@@ -1,0 +1,131 @@
+---
+/**
+ * Aggregator list view (Phase 4) — page head + filter bar + cards + empty
+ * states + load-more, mirroring ArchiveView but fed from the API snapshot.
+ *
+ * Empty states are always accurate: they distinguish (a) no data at all,
+ * (b) country with no verified coverage, (c) filters too narrow.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import AggFilterBar from './AggFilterBar.astro';
+import AggCard from './AggCard.astro';
+import Icon from './Icon.astro';
+import type { Ctx } from '../lib/ctx';
+import type { AggItem } from '../data/aggregator';
+import { aggEmpty, generated } from '../data/aggregator';
+
+interface Props {
+  ctx: Ctx;
+  title: string;
+  description: string;
+  items: AggItem[];
+  itemsLabel?: string;
+  /** Breadcrumb trail. */
+  itemsTrail?: Array<{ label: string; url?: string }>;
+  pinnedType?: string;
+  selected?: { country?: string; category?: string };
+  showCategory?: boolean;
+  showCountry?: boolean;
+  /** Specific empty state (country page). */
+  emptyVariant?: 'generic' | 'country' | 'filters';
+  /** Hide the filter bar (news). */
+  showFilter?: boolean;
+  pageSize?: number;
+}
+
+const {
+  ctx,
+  title,
+  description,
+  items,
+  itemsLabel,
+  itemsTrail = [],
+  pinnedType,
+  selected = {},
+  showCategory = true,
+  showCountry = true,
+  emptyVariant = 'generic',
+  showFilter = true,
+  pageSize = 12,
+} = Astro.props;
+const { t } = ctx;
+
+const total = items.length;
+const initial = Math.min(pageSize, total);
+const maxPages = Math.max(1, Math.ceil(total / pageSize));
+
+const emptyTitle =
+  emptyVariant === 'country' ? t('agg_empty_country_title') : emptyVariant === 'filters' ? t('agg_empty_filters_title') : t('agg_empty_title');
+const emptyText =
+  emptyVariant === 'country' ? t('agg_empty_country_text') : emptyVariant === 'filters' ? t('agg_empty_filters_text') : t('agg_empty_text');
+---
+
+<div class="autojobs-page-head">
+  <div class="autojobs-container">
+    <Breadcrumbs ctx={ctx} items={itemsTrail} />
+    <h1 class="autojobs-page-head__title">{title}</h1>
+    <p class="autojobs-page-head__text">{description}</p>
+    <span class="autojobs-page-head__count">
+      <Icon name="briefcase" size={15} />
+      <span>{itemsLabel ?? t('agg_count_items').replace('%s', String(total))}</span>
+    </span>
+  </div>
+</div>
+
+<div class="autojobs-container autojobs-archive">
+  {showFilter && (
+    <AggFilterBar
+      ctx={ctx}
+      pinnedType={pinnedType}
+      selected={selected}
+      showCategory={showCategory}
+      showCountry={showCountry}
+    />
+  )}
+
+  <div class="autojobs-with-sidebar">
+    <div class="autojobs-with-sidebar__main">
+      <p class="autojobs-results-count" data-autojobs-count aria-live="polite">
+        {total > 0
+          ? t('agg_showing').replace('%1$s', '1').replace('%2$s', String(initial)).replace('%3$s', String(total))
+          : t('agg_no_results')}
+      </p>
+
+      {
+        generated.generated_at && (
+          <p class="autojobs-agg-updated">{t('agg_updated').replace('%s', generated.generated_at.slice(0, 10))}</p>
+        )
+      }
+
+      <div class="autojobs-grid" data-autojobs-results>
+        {items.map((item) => <AggCard ctx={ctx} item={item} filterable />)}
+
+        <div class="autojobs-empty" data-autojobs-empty hidden={total > 0}>
+          <span class="autojobs-empty__icon"><Icon name="search" size={30} /></span>
+          <h2 class="autojobs-empty__title">{emptyTitle}</h2>
+          <p class="autojobs-empty__text">{emptyText}</p>
+          {aggEmpty && (
+            <p class="autojobs-empty__text autojobs-agg-note">{t('agg_unverified_coverage')}</p>
+          )}
+          <a class="autojobs-btn autojobs-btn--ghost" href={ctx.u('/jobs/')}>{t('browse_archive')}</a>
+        </div>
+      </div>
+
+      {
+        maxPages > 1 && (
+          <div class="autojobs-loadmore">
+            <button
+              type="button"
+              class="autojobs-btn autojobs-btn--outline autojobs-btn--lg"
+              data-autojobs-more
+              data-max={maxPages}
+            >
+              <Icon name="refresh" size={18} />
+              <span data-autojobs-more-label>{t('agg_load_more')}</span>
+            </button>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>

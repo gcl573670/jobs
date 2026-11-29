@@ -46,6 +46,18 @@
 		};
 	}
 
+	function normalizeAr( text ) {
+		return String( text || '' )
+			.replace( /[\u064B-\u0652\u0670\u0653-\u0655\u0640]/g, '' )
+			.replace( /[\u0623\u0625\u0622\u0671\u0672\u0673]/g, '\u0627' )
+			.replace( /\u0649/g, '\u064A' )
+			.replace( /\u0629/g, '\u0647' )
+			.toLowerCase()
+			.replace( /[^\p{L}\p{N}\s\u0621-\u064A]+/gu, ' ' )
+			.replace( /\s+/g, ' ' )
+			.trim();
+	}
+
 	function postJson( url, data ) {
 		return fetch( url, {
 			method: 'POST',
@@ -256,10 +268,12 @@
 			var data = new FormData( form );
 
 			return {
-				keyword: String( data.get( 's' ) || '' ).trim().toLowerCase(),
+				keyword: normalizeAr( String( data.get( 's' ) || '' ).trim() ),
 				job_category: String( data.get( 'job_category' ) || '' ),
 				job_location: String( data.get( 'job_location' ) || '' ),
-				job_type: String( data.get( 'job_type' ) || '' )
+				job_type: String( data.get( 'job_type' ) || '' ),
+				remote: data.get( 'remote' ) === '1',
+				sort: String( data.get( 'sort' ) || 'newest' )
 			};
 		}
 
@@ -270,7 +284,9 @@
 				current.keyword ||
 				current.job_category ||
 				current.job_location ||
-				current.job_type
+				current.job_type ||
+				current.remote ||
+				current.sort !== 'newest'
 			);
 		}
 
@@ -287,8 +303,12 @@
 				return false;
 			}
 
+			if ( current.remote && card.getAttribute( 'data-remote' ) !== '1' ) {
+				return false;
+			}
+
 			if ( current.keyword ) {
-				var haystack = card.getAttribute( 'data-keyword' ) || '';
+				var haystack = normalizeAr( card.getAttribute( 'data-keyword' ) || '' );
 
 				if ( haystack.indexOf( current.keyword ) === -1 ) {
 					return false;
@@ -296,6 +316,19 @@
 			}
 
 			return true;
+		}
+
+		/* Newest / oldest ordering for aggregator cards (client-side). */
+		function applySort( list, sort ) {
+			if ( sort === 'newest' ) {
+				return list;
+			}
+
+			return list.slice().sort( function ( a, b ) {
+				var ta = Date.parse( a.getAttribute( 'data-published' ) || '' ) || 0;
+				var tb = Date.parse( b.getAttribute( 'data-published' ) || '' ) || 0;
+				return sort === 'oldest' ? ta - tb : tb - ta;
+			} );
 		}
 
 		function render() {
@@ -352,6 +385,12 @@
 				return matches( card, current );
 			} );
 
+			matched = applySort( matched, current.sort );
+			/* Keep the DOM order in sync so load-more reveals the sorted list. */
+			matched.forEach( function ( card ) {
+				results.appendChild( card );
+			} );
+
 			page = 1;
 			render();
 		}
@@ -363,6 +402,10 @@
 
 		queryAll( 'select', form ).forEach( function ( select ) {
 			select.addEventListener( 'change', run );
+		} );
+
+		queryAll( 'input[type="checkbox"]', form ).forEach( function ( checkbox ) {
+			checkbox.addEventListener( 'change', run );
 		} );
 
 		var keyword = query( 'input[name="s"]', form );
@@ -417,7 +460,7 @@
 		var postsEmpty = query( '[data-autojobs-search-posts-empty]' );
 		var params = new URLSearchParams( window.location.search );
 		var term = String( params.get( 'q' ) || params.get( 's' ) || '' ).trim();
-		var keyword = term.toLowerCase();
+		var keyword = normalizeAr( term );
 		var jobLimit = 9;
 		var postLimit = 6;
 
@@ -444,7 +487,7 @@
 			}
 
 			queryAll( '[data-filter-card]', grid ).forEach( function ( card ) {
-				var haystack = card.getAttribute( 'data-keyword' ) || '';
+				var haystack = normalizeAr( card.getAttribute( 'data-keyword' ) || '' );
 				var hit = haystack.indexOf( keyword ) !== -1 && shown < limit;
 
 				card.style.display = hit ? '' : 'none';
