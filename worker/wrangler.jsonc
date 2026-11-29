@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "autojobs-collector",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "log": { "level": "info", "enabled": true },
+
+  // D1 database shared with the Pages public API.
+  // Replace database_id after running: npx wrangler d1 create autojobs
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "autojobs",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Cron triggers. Every tick only syncs sources whose refresh_interval_min
+  // has elapsed, so these frequencies are upper bounds, not per-source rates.
+  "triggers": {
+    "crons": [
+      "10 */4 * * *",
+      "40 */2 * * *",
+      "0 */12 * * *",
+      "30 */8 * * *",
+      "50 3 * * *"
+    ]
+  }
+}
