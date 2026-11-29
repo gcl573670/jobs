@@ -47,12 +47,23 @@ export const COUNTRY_ALIASES: Record<string, CountryCode> = (() => {
   return map;
 })();
 
-/** Map a single free-text location hint to a country code, or null. */
+/** Map a free-text location hint to a country code, or null. */
 export function countryFromHint(hint: string): CountryCode | null {
   const value = normalizeArabic(hint);
   if (!value) return null;
-  if (/^[a-z]{2}$/.test(value) && COUNTRY_ALIASES[value]) return COUNTRY_ALIASES[value];
-  return COUNTRY_ALIASES[value] ?? null;
+  // Exact match (country name, ISO code, Arabic name).
+  if (COUNTRY_ALIASES[value]) return COUNTRY_ALIASES[value];
+  // Comma/space separated: "Cairo, Egypt" / "Riyadh Saudi Arabia" — match the
+  // longest alias anywhere in the string (longest wins to avoid partial hits).
+  let best: CountryCode | null = null;
+  let bestLen = 0;
+  for (const [alias, code] of Object.entries(COUNTRY_ALIASES)) {
+    if (alias.length > bestLen && value.includes(alias)) {
+      best = code;
+      bestLen = alias.length;
+    }
+  }
+  return best;
 }
 
 /**

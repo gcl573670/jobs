@@ -24,13 +24,18 @@ export interface FetchPolicy {
 }
 
 export class FetchError extends Error {
+  kind: 'policy' | 'http' | 'network' | 'too_large' | 'timeout';
+  status?: number;
+
   constructor(
     message: string,
-    readonly kind: 'policy' | 'http' | 'network' | 'too_large' | 'timeout',
-    readonly status?: number,
+    kind: 'policy' | 'http' | 'network' | 'too_large' | 'timeout',
+    status?: number,
   ) {
     super(message);
     this.name = 'FetchError';
+    this.kind = kind;
+    this.status = status;
   }
 }
 
