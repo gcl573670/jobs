@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages configuration for the Astro static site + its Functions
+  // (functions/contact.js style handlers under functions/api/*).
+  //
+  // Build settings are usually set in the Pages dashboard (build command
+  // `npm run build`, output `dist`). This file provides the D1 binding for the
+  // aggregator's public API endpoints.
+  //
+  // Replace database_id after running: npx wrangler d1 create autojobs
+  // (never commit a real database id you were asked to keep secret — D1 ids
+  // are not secrets, but keep placeholders until the DB exists.)
+  "name": "autojobs",
+  "compatibility_date": "2026-01-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "autojobs",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  // Optional KV for visitor-side rate limiting of the public API and forms:
+  // create with `npx wrangler kv namespace create API_LIMITS` and paste the id.
+  // "kv_namespaces": [{ "binding": "API_LIMITS", "id": "REPLACE_WITH_KV_ID" }]
+}
