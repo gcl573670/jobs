@@ -1,1 +1,10 @@
-{"generated_at":"","base":"","failures":["not synced yet — run `npm run sync:data` after deploying the API"]}
+{
+  "generated_at": "2026-12-01T13:23:49.740Z",
+  "base": "https://jobs-5jd.pages.dev",
+  "failures": [
+    "/api/jobs: fetch failed",
+    "/api/scholarships: HTTP 500",
+    "/api/training: HTTP 500",
+    "/api/news: HTTP 500"
+  ]
+}
