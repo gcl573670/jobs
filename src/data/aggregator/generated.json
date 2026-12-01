@@ -1,5 +1,10 @@
 {
-  "generated_at": "2026-12-01T13:41:14.912Z",
-  "base": "https://jobs-5jd.pages.dev",
-  "failures": []
+  "generated_at": "2026-12-01T13:51:24.318Z",
+  "base": "https://autojobs.pages.dev",
+  "failures": [
+    "/api/jobs: fetch failed",
+    "/api/scholarships: fetch failed",
+    "/api/training: fetch failed",
+    "/api/news: fetch failed"
+  ]
 }
