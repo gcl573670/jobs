@@ -25,8 +25,8 @@ export function makeContentHandler(contentType) {
       const countStatement = env.DB.prepare(
         `SELECT COUNT(*) AS total FROM content c WHERE ${where.join(' AND ')}`,
       );
-      if (bindings.length) countStatement.bind(...bindings);
-      const { total } = await countStatement.first();
+      const countBound = bindings.length ? countStatement.bind(...bindings) : countStatement;
+      const { total } = await countBound.first();
 
       const offset = (params.page - 1) * params.page_size;
       const rowStatement = env.DB.prepare(
@@ -37,8 +37,7 @@ export function makeContentHandler(contentType) {
          ORDER BY ${order}
          LIMIT ? OFFSET ?`,
       );
-      rowStatement.bind(...bindings, params.page_size, offset);
-      const { results } = await rowStatement.all();
+      const { results } = await rowStatement.bind(...bindings, params.page_size, offset).all();
 
       const origin = new URL(request.url).origin;
       return json({

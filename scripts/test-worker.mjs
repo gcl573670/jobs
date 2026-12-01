@@ -9,6 +9,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { wrap } from './api-harness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -68,6 +69,56 @@ await test('required tables exist', () => {
   for (const t of ['sources','countries','categories','content','content_tags','sync_logs']) {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
+});
+
+// ── D1 bind() regression ──────────────────────────────────────────────────────
+// Cloudflare D1's bind() returns a NEW statement; the original stays unbound.
+// Discarding it broke loadSources(filters) and the findMatches dedupe lookup.
+const { loadSources, findMatches } = await import(w('database.ts'));
+
+await test('loadSources binds filter params (bind returns a new statement)', async () => {
+  const d1 = wrap(migratedDb());
+  const rss = await loadSources(d1, { types: ['rss'] });
+  assert.ok(rss.length >= 6, `expected ≥6 rss sources, got ${rss.length}`);
+  const one = await loadSources(d1, { ids: ['jobicy'] });
+  assert.equal(one.length, 1);
+  assert.equal(one[0].id, 'jobicy');
+  const all = await loadSources(d1);
+  assert.ok(all.length >= 30, `expected full registry, got ${all.length}`);
+  const enabled = await loadSources(d1, { enabledOnly: true });
+  assert.ok(enabled.every((s) => s.enabled === 1));
+});
+
+await test('findMatches dedupe lookup binds all four params', async () => {
+  const raw = migratedDb();
+  raw
+    .prepare(
+      `INSERT INTO content (id, source_id, external_id, content_type, title, original_url,
+                            status, fingerprint, slug, published_at, expires_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    )
+    .run('m1', 'jobicy', 'ext-9', 'job', 'title', 'https://example.com/x',
+      'active', 'fp-x', 'slug-x', '2026-11-01T00:00:00Z', '2027-01-01T00:00:00Z');
+  const d1 = wrap(raw);
+
+  const byExternal = await findMatches(d1, {
+    sourceId: 'jobicy', externalId: 'ext-9',
+    canonical: 'https://other.example/y', fingerprint: 'fp-other',
+  });
+  assert.equal(byExternal.length, 1, 'match by source+external_id');
+  assert.equal(byExternal[0].id, 'm1');
+
+  const byUrl = await findMatches(d1, {
+    sourceId: 'himalayas', externalId: null,
+    canonical: 'https://example.com/x', fingerprint: 'fp-other',
+  });
+  assert.equal(byUrl.length, 1, 'match by canonical URL');
+
+  const none = await findMatches(d1, {
+    sourceId: 'himalayas', externalId: 'nope',
+    canonical: 'https://none.example/', fingerprint: 'fp-none',
+  });
+  assert.equal(none.length, 0, 'no false positives');
 });
 
 // ── Arabic normalization ─────────────────────────────────────────────────────

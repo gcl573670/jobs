@@ -255,6 +255,65 @@ await test('rate limiter blocks after limit', async () => {
   assert.equal(allowed, false);
 });
 
+// ── D1 bind() regression ──────────────────────────────────────────────────────
+// Cloudflare D1's bind() returns a NEW statement; the original stays unbound.
+// Discarding the result made every parameterised endpoint 500 in production
+// while the mutating mock hid it. These tests pin the semantics down.
+
+await test('harness enforces D1 bind semantics (bind returns a new statement)', async () => {
+  const d = await db();
+  let threw = false;
+  try {
+    await d.prepare('SELECT COUNT(*) AS n FROM content WHERE content_type = ?').first();
+  } catch {
+    threw = true;
+  }
+  assert.ok(threw, 'executing an unbound statement must throw');
+
+  const stmt = d.prepare('SELECT COUNT(*) AS n FROM content WHERE content_type = ?');
+  const bound = stmt.bind('news');
+  const row = await bound.first();
+  assert.equal(row.n, 1, 'chained bind() must work');
+  // the original statement is still unbound
+  await assert.rejects(() => stmt.first(), /Too few parameter values/);
+});
+
+await test('countries?type= returns ok (parameterised count binds correctly)', async () => {
+  const res = await countries.onRequestGet({
+    request: makeRequest('http://x/api/countries?type=news'),
+    env: makeEnv(await db()),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.data.length, 25);
+});
+
+await test('categories?type= returns ok (parameterised count binds correctly)', async () => {
+  const res = await categories.onRequestGet({
+    request: makeRequest('http://x/api/categories?type=news'),
+    env: makeEnv(await db()),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.ok(Array.isArray(body.data));
+  assert.ok(body.data.length > 0);
+});
+
+await test('list endpoints bind every placeholder (count + rows)', async () => {
+  for (const [name, mod] of [['jobs', jobs], ['scholarships', scholarships], ['training', training], ['news', news]]) {
+    const res = await mod.onRequestGet({
+      request: makeRequest(`http://x/api/${name}?page=1&page_size=10`),
+      env: makeEnv(await db()),
+    });
+    assert.equal(res.status, 200, `${name} returned ${res.status}`);
+    const body = await res.json();
+    assert.equal(body.ok, true, `${name}: ${JSON.stringify(body)}`);
+    assert.ok(typeof body.meta.total === 'number', `${name} missing meta.total`);
+  }
+});
+
 console.log(results.join('\n'));
 console.log(`\nAPI tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

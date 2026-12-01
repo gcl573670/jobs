@@ -27,8 +27,8 @@ export async function onRequestGet({ request, env }) {
       : `SELECT country_code AS code, COUNT(*) AS n FROM content
          WHERE status = 'active' GROUP BY country_code`;
     const countStatement = env.DB.prepare(countSql);
-    if (type) countStatement.bind(type);
-    const { results: counts } = await countStatement.all();
+    const countBound = type ? countStatement.bind(type) : countStatement;
+    const { results: counts } = await countBound.all();
     const byCode = new Map(counts.map((row) => [row.code, row.n]));
 
     const data = rows.results.map((row) => ({

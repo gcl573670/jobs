@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "autojobs",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "5f92ff07-90bd-4603-a569-a2f36c5e529f",
       "migrations_dir": "migrations"
     }
   ],

@@ -22,8 +22,9 @@ export async function loadSources(
   }
   const where = clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '';
   const statement = db.prepare(`SELECT * FROM sources${where} ORDER BY id`);
-  if (params.length) statement.bind(...params);
-  const result = await statement.all<SourceRow>();
+  // D1's bind() returns a NEW statement; the original stays unbound.
+  const bound = params.length ? statement.bind(...params) : statement;
+  const result = await bound.all<SourceRow>();
   return result.results;
 }
 
@@ -92,20 +93,21 @@ export async function findMatches(
   db: D1Like,
   incoming: { sourceId: string; externalId: string | null; canonical: string; fingerprint: string },
 ): Promise<Array<{ id: string; source_id: string; external_id: string | null; original_url: string; fingerprint: string }>> {
-  const result = await db
+  const rows = await db
     .prepare(
       `SELECT id, source_id, external_id, original_url, fingerprint FROM content
        WHERE (source_id = ? AND external_id IS NOT NULL AND external_id = ?)
           OR original_url = ?
           OR fingerprint = ?`,
-    );
-  result.bind(
-    incoming.sourceId,
-    incoming.externalId ?? '',
-    incoming.canonical,
-    incoming.fingerprint,
-  );
-  const rows = await result.all<{ id: string; source_id: string; external_id: string | null; original_url: string; fingerprint: string }>();
+    )
+    // D1's bind() returns a NEW statement — chain it, never discard the result.
+    .bind(
+      incoming.sourceId,
+      incoming.externalId ?? '',
+      incoming.canonical,
+      incoming.fingerprint,
+    )
+    .all<{ id: string; source_id: string; external_id: string | null; original_url: string; fingerprint: string }>();
   return rows.results;
 }
 

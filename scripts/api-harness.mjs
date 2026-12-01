@@ -26,32 +26,54 @@ export function wrap(sqlite) {
     queue = next.catch(() => {});
     return next;
   };
+
+  // D1-faithful semantics (this is what made the production 500s possible):
+  //  - bind() returns a NEW statement; the original stays unbound.
+  //  - executing a statement whose placeholders were never bound throws,
+  //    exactly like Cloudflare's "Too few parameter values were provided".
+  const placeholders = (sql) => (sql.match(/\?/g) ?? []).length;
   return {
     prepare(sql) {
-      let bound = [];
-      const stmt = () => sqlite.prepare(sql);
-      const statement = {
-        bind(...values) {
-          bound = values.map((value) => (value === undefined ? null : value));
-          return statement;
-        },
-        async first() {
-          return enqueue(() => {
-            const row = stmt().get(...bound);
-            return row === undefined ? null : row;
-          });
-        },
-        async all() {
-          return enqueue(() => ({ results: stmt().all(...bound) }));
-        },
-        async run() {
-          return enqueue(() => {
-            stmt().run(...bound);
-            return { success: true };
-          });
-        },
+      const make = (bound) => {
+        const statement = {
+          bind(...values) {
+            return make(values.map((value) => (value === undefined ? null : value)));
+          },
+          assertBound() {
+            const expected = placeholders(sql);
+            if (expected > bound.length) {
+              throw new Error(
+                `D1PreparedStatementError: Too few parameter values were provided (expected ${expected}, got ${bound.length})`,
+              );
+            }
+            if (bound.length > expected) {
+              throw new Error(
+                `D1PreparedStatementError: Too many parameter values were provided (expected ${expected}, got ${bound.length})`,
+              );
+            }
+          },
+          async first() {
+            statement.assertBound();
+            return enqueue(() => {
+              const row = sqlite.prepare(sql).get(...bound);
+              return row === undefined ? null : row;
+            });
+          },
+          async all() {
+            statement.assertBound();
+            return enqueue(() => ({ results: sqlite.prepare(sql).all(...bound) }));
+          },
+          async run() {
+            statement.assertBound();
+            return enqueue(() => {
+              sqlite.prepare(sql).run(...bound);
+              return { success: true };
+            });
+          },
+        };
+        return statement;
       };
-      return statement;
+      return make([]);
     },
     async batch(statements) {
       const out = [];

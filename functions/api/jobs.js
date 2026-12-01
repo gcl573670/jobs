@@ -25,8 +25,9 @@ export async function onRequestGet({ request, env }) {
     const countStatement = env.DB.prepare(
       `SELECT COUNT(*) AS total FROM content c WHERE ${where.join(' AND ')}`,
     );
-    if (bindings.length) countStatement.bind(...bindings);
-    const { total } = await countStatement.first();
+    // NOTE: D1's bind() returns a NEW statement — the original stays unbound.
+    const countBound = bindings.length ? countStatement.bind(...bindings) : countStatement;
+    const { total } = await countBound.first();
 
     const limitOffset = [];
     const offset = (params.page - 1) * params.page_size;
@@ -38,9 +39,7 @@ export async function onRequestGet({ request, env }) {
        ORDER BY ${order}
        LIMIT ? OFFSET ?`,
     );
-    rowStatement.bind(...bindings, params.page_size, offset);
-    const { results } = await rowStatement.all();
-
+    const { results } = await rowStatement.bind(...bindings, params.page_size, offset).all();
     const origin = new URL(request.url).origin;
     return json({
       ok: true,
