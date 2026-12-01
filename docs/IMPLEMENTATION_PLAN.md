@@ -9,8 +9,8 @@ Branch: `feature/arabic-jobs-aggregator` (created from `master` @ `4260ba0`; exi
 | Git | 2 commits (`11cde09`, `4260ba0`), clean tree, no remote, no `wrangler.*` anywhere |
 | Build | Astro ^5.16.0 only dependency; `astro.config.mjs` → static `dist/`, `site: https://autojobs.pages.dev`, `trailingSlash: always` |
 | Pages Functions | `functions/api/contact.js`, `functions/api/subscribe.js` (pattern: `onRequestPost({ request, env })`, in-isolate rate limiting, `WEBHOOK_URL` webhook) |
-| Pages | 159 pages from 29 Astro files; AR at root, EN under `/en/` |
-| SEO | `Base.astro` owns canonical/hreflang/OG/JSON-LD; `sitemap.xml.ts` generates AR+EN pairs; search pages excluded from sitemap but **not** `noindex` (gap) |
+| Pages | 159 pages from 29 Astro files; AR at root, EN under `/en/` *(as inspected — the EN mirror was later removed in `03b6151`, the site is Arabic-only)* |
+| SEO | `Base.astro` owns canonical/OG/JSON-LD; `sitemap.xml.ts` generated AR+EN pairs *(hreflang + `/en/` pairs removed in `03b6151`)*; search pages excluded from sitemap but **not** `noindex` (gap — fixed) |
 | Front-end data | `src/data/jobs.json` (24 demo jobs) → `src/lib/jobs.ts` model → `JobCard`/`ArchiveView`/`JobSingle`; client filtering/search in `public/assets/js/main.js` via `data-filter-card`, `data-keyword`, `data-category/location/type` |
 | Taxonomies | `terms.ts`: 12 categories, 12 locations (missing LB, IQ, PS, SY, YE, LY, SD, MR, SO, DJ, KM), 4 types |
 | Tests | No test runner; ad-hoc harnesses live in `%TEMP%\opencode\` |
@@ -29,10 +29,10 @@ Branch: `feature/arabic-jobs-aggregator` (created from `master` @ `4260ba0`; exi
 5. **`/api/*` namespace.** New endpoints (`jobs`, `scholarships`, `training`, `news`, `countries`, `categories`, `stats`) are new files under `functions/api/`; `contact.js`/`subscribe.js` untouched. Shared validation helper in `functions/api/_lib.js` (underscore prefix → not a route).
 6. **Static build vs. runtime D1.** Astro pages cannot query D1 at request time.
    → *Resolution:* build-time snapshot pattern — `npm run sync:data` pulls the public API into `src/data/aggregator/*.json` (committed). Pages render the snapshot; the public API stays live via Pages Functions + D1. Build never needs network.
-7. **Search page not `noindex`** (spec requirement) → add `noindex` to `/search/` + `/en/search/`.
-8. **hreflang:** every new AR route gets an EN mirror so the existing `alternatePaths()` contract (AR path ↔ `/en` + AR path) always resolves; verified by the audit script.
+7. **Search page not `noindex`** (spec requirement) → add `noindex` to `/search/` (+ the former `/en/search/`, before the mirror was removed).
+8. **hreflang:** ~~every new AR route gets an EN mirror so the existing `alternatePaths()` contract always resolves~~ — **superseded:** the site is Arabic-only since `03b6151`; `hreflang` alternates, the language switch and `src/pages/en/**` were removed, and the frontend tests assert none of them return.
 9. **`package.json`:** add only scripts (`test`, `sync:data`) — no new runtime dependencies; tests use `node --test` with native TS type-stripping.
-10. **English site:** all new routes mirrored under `/en/`; language switch, theme toggle, drawer untouched.
+10. **English site:** ~~all new routes mirrored under `/en/`~~ — **superseded:** Arabic-only build (113 pages); language switch and dark-mode toggle removed, drawer untouched.
 
 ## 3. Architecture
 
@@ -65,16 +65,14 @@ Pages Functions /api/*  (live, D1, cached,        npm run sync:data
 
 | # | Phase | Status |
 | --- | --- | --- |
-| 0 | Inspect repo, branch, plan, conflict list | ✅ done |
-| 1 | D1 migrations: schema + 22-country seed + categories + source registry schema | next |
-| 2 | Worker: scaffold, processors, adapters (RSS + verified JSON APIs), cron, logging | |
-| 3 | Pages Functions public API + validation + caching + rate limit | |
-| 4 | Snapshot sync script + Astro data layer | |
-| 5 | Arabic frontend routes (+ EN mirrors), Arabic search normalization | |
-| 6 | SEO: sitemap, hreflang, breadcrumbs, JSON-LD rules, search noindex | |
-| 7 | Security pass + private admin stats endpoint | |
-| 8 | Automated tests (`node --test`, mocked externals) + build + regression audit | |
-| 9 | `docs/JOBS_AGGREGATOR.md` + source coverage report + deployment instructions | |
+| 0 | Inspect repo, branch, plan, conflict list | ✅ done (`0fc3b00`) |
+| 1 | D1 migrations: schema + 22-country seed + categories + source registry schema | ✅ done (`0fc3b00`) |
+| 2 | Worker: scaffold, processors, adapters (RSS + verified JSON APIs), cron, logging | ✅ done (`0fc3b00`) |
+| 3 | Pages Functions public API + validation + caching + rate limit | ✅ done (`0fc3b00`) |
+| 4 | Snapshot sync script + Astro data layer + Arabic frontend routes/search | ✅ done (`0fc3b00`, `03b6151`) |
+| 5 | Docs: `docs/JOBS_AGGREGATOR.md`, source coverage report, deployment instructions | ✅ done |
+| — | Arabic-only + AdSense slots + SEO + 6 blog posts (scope addition, `03b6151`) | ✅ done |
+| — | Automated tests (`node --test`, mocked externals) + build + regression audit | ✅ done (`0fc3b00`…`03b6151`: 42 worker + 18 API + 42 frontend, 113 pages) |
 
 Every phase ends with: what changed, files, test results, remaining issues, doc update.
 No production deploy, no destructive D1 operation without explicit approval.

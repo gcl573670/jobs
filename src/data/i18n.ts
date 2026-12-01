@@ -12,14 +12,12 @@ export type Dict = Record<string, { ar: string; en: string }>;
 export const strings: Dict = {
   /* Global */
   skip_content: { ar: 'تخطَّ إلى المحتوى', en: 'Skip to content' },
-  toggle_theme: { ar: 'تبديل الوضع الليلي', en: 'Toggle dark mode' },
   open_menu: { ar: 'فتح القائمة', en: 'Open menu' },
   close_menu: { ar: 'إغلاق القائمة', en: 'Close menu' },
   main_menu: { ar: 'القائمة الرئيسية', en: 'Main menu' },
   mobile_menu: { ar: 'قائمة الجوال', en: 'Mobile menu' },
   back_top: { ar: 'العودة إلى الأعلى', en: 'Back to top' },
   browse_latest_jobs: { ar: 'تصفح أحدث الوظائف', en: 'Browse Latest Jobs' },
-  switch_language: { ar: 'تغيير اللغة', en: 'Switch language' },
   advertisement: { ar: 'إعلان', en: 'Advertisement' },
 
   /* Nav */
