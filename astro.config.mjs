@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 // After your first deploy, replace the domain below with your real site URL
 // (canonical URLs, JSON-LD and the robots.txt sitemap depend on it).
 export default defineConfig({
-  site: 'https://autojobs.pages.dev',
+  site: 'https://jobs-5jd.pages.dev',
   trailingSlash: 'always',
   build: {
     format: 'directory',
