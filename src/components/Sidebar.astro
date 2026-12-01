@@ -3,6 +3,7 @@
  * Sidebar widgets — autojobs_sidebar_widgets().
  */
 import Icon from './Icon.astro';
+import AdSlot from './AdSlot.astro';
 import AlertsForm from './AlertsForm.astro';
 import type { Ctx } from '../lib/ctx';
 import { jobCategories, jobLocations } from '../data/terms';
@@ -131,5 +132,5 @@ const latestJobs = jobs.slice(0, 4);
     </ul>
   </section>
 
-  {options.ads.sidebar && <div class="autojobs-ad" set:html={options.ads.sidebar} />}
+  {options.ads.sidebar && <AdSlot slot="sidebar" />}
 </aside>

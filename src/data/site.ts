@@ -34,9 +34,7 @@ export function siteTagline(lang: Lang): string {
  */
 export const options = {
   showTopbar: true,
-  showLangSwitch: true,
   showHeaderCta: true,
-  darkModeToggle: true,
   showBackTop: true,
   showHero: true,
   showHeroStats: true,
@@ -55,13 +53,29 @@ export const options = {
   jobsPerPage: 12,
   /** Blog posts on the homepage (autojobs_blog_count, default 6). */
   blogCount: 6,
-  /** AdSense slots (Customizer: autojobs_ads_*) — paste ad code here. */
+  /**
+   * AdSense slots (Customizer: autojobs_ads_*) — paste ad code here.
+   * When a slot is empty the AdSlot component still renders a reserved
+   * placeholder (label + CLS-safe box) for the three common slots:
+   * header, inFeed and footer. The rest render nothing until code is added.
+   *
+   * Slot → placement:
+   *   header    — below the header, every page (AdSlot in Base)
+   *   inFeed    — mid-grid on listing pages (jobs, sections, blog) (AdSlot)
+   *   footer    — above the footer, every page (AdSlot in Base)
+   *   belowHero — homepage, under the hero (empty renders nothing)
+   *   inArticle — inside blog articles (empty renders nothing)
+   *   beforeApply — job single, above the apply box (empty renders nothing)
+   *   sidebar   — sidebar widget area (empty renders nothing)
+   */
   ads: {
     header: '',
     belowHero: '',
     inArticle: '',
     beforeApply: '',
     sidebar: '',
+    inFeed: '',
+    footer: '',
   } as Record<string, string>,
 };
 

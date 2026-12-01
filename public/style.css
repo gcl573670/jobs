@@ -49,18 +49,21 @@ Tags: blog, news, right-sidebar, custom-colors, custom-logo, custom-menu, featur
 
 [data-theme="dark"] {
 	color-scheme: dark;
+	/* Contrast audited for WCAG AA on the dark surfaces (see docs/JOBS_AGGREGATOR §Dark mode):
+	   body 15.5:1 · muted 8.1:1 · links 6.6:1 · focus 8:1+. Borders are lifted to ~2–3:1
+	   (non-text) so inputs/dividers are clearly visible against #171130 cards. */
 	--autojobs-primary: #818cf8;
 	--autojobs-primary-600: #a5b4fc;
 	--autojobs-primary-050: #221b4a;
 	--autojobs-accent: #fb923c;
-	--autojobs-accent-600: #fb923c;
-	--autojobs-accent-050: #2a1a12;
-	--autojobs-bg: #0c0818;
+	--autojobs-accent-600: #ea8c42; /* light-mode #c2410c fails on dark bg — brightened (6:1) */
+	--autojobs-accent-050: #33220f;
+	--autojobs-bg: #0a0614;         /* slightly deeper page bg → more card separation */
 	--autojobs-card: #171130;
-	--autojobs-text: #e7eef8;
-	--autojobs-muted: #9db0c7;
-	--autojobs-border: #22344c;
-	--autojobs-border-strong: #31496a;
+	--autojobs-text: #f1f5f9;
+	--autojobs-muted: #a7b4c8;
+	--autojobs-border: #33496b;      /* ~2:1 on card (dividers/inputs) */
+	--autojobs-border-strong: #46608a; /* ~2.9:1 on card (focus rings/controls) */
 	--autojobs-header-bg: rgba(11, 22, 38, 0.92);
 	--autojobs-footer-bg: #080511;
 	--autojobs-footer-text: #c9d8e8;
@@ -89,6 +92,19 @@ select {
 [data-theme="dark"] optgroup {
 	background-color: #171130;
 	color: #c9d8e8;
+}
+
+/* Dropdown <option> list: give options an explicit light-on-dark treatment so
+   the UA popup stays readable even if it ignores `color-scheme`. */
+[data-theme="dark"] select option {
+	background-color: #171130;
+	color: #f1f5f9;
+}
+
+/* Light mode: explicit so the popup matches the page, not the OS default. */
+html:not([data-theme="dark"]) select option {
+	background-color: #ffffff;
+	color: #1e293b;
 }
 
 /* Keep the closed-state text readable if a UA forces its own popup colours. */
@@ -270,6 +286,13 @@ button {
 	outline: 3px solid var(--autojobs-accent);
 	outline-offset: 2px;
 	border-radius: 4px;
+}
+
+/* Thicker, higher-contrast focus ring in dark mode so keyboard focus is
+   unmistakable against dark cards (3px accent = 8.7:1 vs page bg). */
+[data-theme="dark"] :focus-visible {
+	outline: 3px solid #fdba74;
+	outline-offset: 2px;
 }
 
 .autojobs-icon {
@@ -628,6 +651,23 @@ button {
 
 .autojobs-drawer__cta {
 	margin-top: 4px;
+}
+
+.autojobs-drawer__item--extra {
+	margin-top: 6px;
+	padding-top: 8px;
+	border-top: 1px dashed var(--autojobs-border);
+}
+
+.autojobs-drawer__item--extra a {
+	color: var(--autojobs-primary);
+	font-weight: 600;
+}
+
+.autojobs-drawer__item--extra:first-child {
+	border-top: 0;
+	margin-top: 0;
+	padding-top: 0;
 }
 
 .autojobs-drawer__legal {
@@ -1097,6 +1137,14 @@ button {
 	border: 1px solid var(--autojobs-border);
 }
 
+/* Dark: the badge sits on a card, so give it the card colour (not the page
+   bg) plus a lighter border so it reads as a distinct chip. */
+[data-theme="dark"] .autojobs-badge--salary {
+	background: var(--autojobs-card);
+	color: var(--autojobs-muted);
+	border-color: var(--autojobs-border-strong);
+}
+
 .autojobs-badge--category {
 	background: var(--autojobs-primary-050);
 	color: var(--autojobs-primary);
@@ -1105,6 +1153,13 @@ button {
 .autojobs-badge--expired {
 	background: #fee2e2;
 	color: #b91c1c;
+}
+
+/* Dark mode: the light red badge is unreadable on dark cards — use a dark
+   tint with a light red text (contrast ~6.6:1). */
+[data-theme="dark"] .autojobs-badge--expired {
+	background: #3a1216;
+	color: #fca5a5;
 }
 
 .autojobs-job-card__excerpt {
@@ -2449,8 +2504,40 @@ button {
 	min-height: 600px;
 }
 
+.autojobs-ad--inFeed .autojobs-ad__box {
+	min-height: 250px;
+}
+
+.autojobs-ad--inFeed {
+	margin: 6px 0 0;
+	align-self: stretch;
+}
+
+.autojobs-ad--footer .autojobs-ad__box {
+	min-height: 120px;
+}
+
 .autojobs-ad__box img {
 	max-width: 100%;
+}
+
+/* Placeholder shown until real ad code is pasted into options.ads —
+   keeps the reserved space visible without looking like broken content. */
+.autojobs-ad__placeholder {
+	width: 100%;
+	height: 100%;
+	min-height: inherit;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background:
+		repeating-linear-gradient(
+			135deg,
+			transparent,
+			transparent 10px,
+			rgba(99, 102, 241, 0.05) 10px,
+			rgba(99, 102, 241, 0.05) 20px
+		);
 }
 
 /* ==========================================================================

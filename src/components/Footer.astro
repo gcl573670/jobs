@@ -14,7 +14,7 @@ interface Props {
 const { ctx } = Astro.props;
 const { lang, t } = ctx;
 
-const homePath = lang === 'ar' ? '/' : '/en/';
+const homePath = '/';
 const jobsPath = ctx.u('/jobs/');
 const blogPath = ctx.u('/blog/');
 const searchPath = ctx.u('/search/');

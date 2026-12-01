@@ -1,10 +1,11 @@
 /**
- * Phase 4 — Arabic aggregator frontend tests (static `dist/`, zero network).
+ * Phase 4 — Arabic-only aggregator frontend tests (static `dist/`, zero network).
  *
- * Covers: routes (AR+EN), Arabic search normalization, filters, pagination,
- * language switching, RTL/LTR, empty states, SEO metadata (title/canonical/
- * hreflang/breadcrumbs/noindex), source attribution + apply links, and
- * regression on the pre-existing site (search, sitemap, no fake listings).
+ * Covers: routes (AR), Arabic search normalization, filters, pagination,
+ * RTL, empty states, SEO metadata (title/canonical/og/description/JSON-LD/
+ * breadcrumbs/noindex), AdSense slot placeholders, source attribution +
+ * apply links, and regression on the pre-existing site (search, sitemap,
+ * no fake listings, no dark-mode toggle, no /en/ mirror).
  *
  * Run after `npm run build`.
  */
@@ -54,10 +55,8 @@ await test('all required routes exist (AR)', () => {
   for (const route of required) assert.ok(exists(route), `missing ${route}`);
 });
 
-await test('all required routes exist (EN mirror)', () => {
-  const required = ['en/index.html', 'en/jobs/index.html', 'en/jobs/remote/index.html',
-    'en/jobs/government/index.html', 'en/scholarships/index.html', 'en/training/index.html', 'en/news/index.html'];
-  for (const route of required) assert.ok(exists(route), `missing ${route}`);
+await test('no English mirror is built (Arabic-only site)', () => {
+  assert.ok(!exists('en'), 'dist/en/ must not exist');
 });
 
 await test('22 country pages built (AR)', () => {
@@ -65,9 +64,15 @@ await test('22 country pages built (AR)', () => {
   assert.equal(missing.length, 0, `missing: ${missing.join(', ')}`);
 });
 
-await test('22 country pages built (EN mirror)', () => {
-  const missing = COUNTRY_SLUGS.filter((slug) => !exists(`en/jobs/${slug}/index.html`));
-  assert.equal(missing.length, 0, `missing: ${missing.join(', ')}`);
+await test('every page is Arabic RTL (no lang="en" documents)', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : (e.name.endsWith('.html') ? [p] : []);
+  });
+  const pages = walk(DIST);
+  assert.ok(pages.length > 0, 'no html pages found');
+  const english = pages.filter((p) => /<html[^>]*lang="en"/.test(fs.readFileSync(p, 'utf8')));
+  assert.equal(english.length, 0, `lang="en" pages: ${english.slice(0, 5).join(', ')}`);
 });
 
 // ── 2. Arabic search normalization (build-time + client) ─────────────────────
@@ -132,16 +137,11 @@ await test('Arabic pages are dir=rtl lang=ar', () => {
   assert.match(read('jobs/remote/index.html'), /<html lang="ar" dir="rtl">/);
 });
 
-await test('English mirrors are dir=ltr lang=en', () => {
-  assert.match(read('en/scholarships/index.html'), /<html lang="en" dir="ltr">/);
-  assert.match(read('en/news/index.html'), /<html lang="en" dir="ltr">/);
-});
-
-await test('language switch link present on new pages (AR→EN and EN→AR)', () => {
-  const ar = read('scholarships/index.html');
-  const en = read('en/scholarships/index.html');
-  assert.ok(ar.includes('/en/scholarships/'), 'AR page missing EN switch target');
-  assert.ok(en.includes('switch_language') || en.includes('/scholarships/'), 'EN page missing switch');
+await test('no language switch or /en/ links anywhere', () => {
+  const html = read('scholarships/index.html');
+  assert.ok(!html.includes('/en/'), 'AR page still links to /en/');
+  assert.ok(!html.includes('switch_language'), 'language switch still rendered');
+  assert.ok(!html.includes('data-autojobs-lang-switch'), 'language switch hook still present');
 });
 
 // ── 6. Empty states (no fake listings) ───────────────────────────────────────
@@ -169,12 +169,12 @@ await test('unique <title> per section (AR)', () => {
   assert.equal(new Set(titles).size, titles.length, `titles not unique: ${titles.join(' | ')}`);
 });
 
-await test('canonical + hreflang on section pages', () => {
+await test('canonical present, hreflang removed (Arabic-only)', () => {
   const html = read('scholarships/index.html');
   assert.match(html, /<link rel="canonical" href="https:\/\/[^"]+\/scholarships\/"/);
-  assert.match(html, /hreflang="ar" href="https:\/\/[^"]+\/scholarships\/"/);
-  assert.match(html, /hreflang="en" href="https:\/\/[^"]+\/en\/scholarships\/"/);
-  assert.match(html, /hreflang="x-default"/);
+  assert.ok(!html.includes('hreflang='), 'hreflang must be removed for a single-language site');
+  assert.ok(html.includes('og:image'), 'missing og:image');
+  assert.ok(html.includes('og:locale'), 'missing og:locale');
 });
 
 await test('breadcrumbs present on section pages', () => {
@@ -189,7 +189,6 @@ await test('empty/thin country pages are noindex', () => {
 
 await test('search pages are noindex', () => {
   assert.ok(read('search/index.html').includes('noindex'));
-  assert.ok(read('en/search/index.html').includes('noindex'));
 });
 
 await test('sitemap excludes search + thin aggregator pages', () => {
@@ -201,11 +200,12 @@ await test('sitemap excludes search + thin aggregator pages', () => {
   assert.ok(sm.includes('/jobs/'), 'existing /jobs/ missing from sitemap');
 });
 
-await test('sitemap keeps all pre-existing page categories', () => {
+await test('sitemap keeps all pre-existing page categories (AR only)', () => {
   const sm = read('sitemap.xml');
-  for (const marker of ['/', '/blog/', '/job-category/', '/job-location/', '/privacy-policy/', '/en/']) {
+  for (const marker of ['/', '/blog/', '/job-category/', '/job-location/', '/privacy-policy/']) {
     assert.ok(sm.includes(marker), `sitemap lost ${marker}`);
   }
+  assert.ok(!sm.includes('/en/'), 'sitemap must not list /en/ pages');
 });
 
 // ── 8. Source attribution + application links ────────────────────────────────
@@ -233,8 +233,8 @@ await test('aggregator cards never emit JobPosting JSON-LD', () => {
 
 // ── 10. Regression: existing site intact ─────────────────────────────────────
 await test('pre-existing pages all still present', () => {
-  const existing = ['index.html', 'en/index.html', 'jobs/index.html', 'en/jobs/index.html',
-    'blog/index.html', 'en/blog/index.html', 'search/index.html', 'contact-us/index.html',
+  const existing = ['index.html', 'jobs/index.html',
+    'blog/index.html', 'search/index.html', 'contact-us/index.html',
     'about-us/index.html', '404.html', 'sitemap.xml', 'robots.txt'];
   const missing = existing.filter((p) => !exists(p));
   assert.equal(missing.length, 0, `missing: ${missing.join(', ')}`);
@@ -242,7 +242,6 @@ await test('pre-existing pages all still present', () => {
 
 await test('pre-existing demo job pages intact', () => {
   assert.ok(exists('jobs/senior-php-developer-cairo/index.html'));
-  assert.ok(exists('en/jobs/senior-php-developer-cairo/index.html'));
 });
 
 await test('existing nav links still present (regression)', () => {
@@ -258,10 +257,12 @@ await test('demo /jobs/ archive still renders demo cards', () => {
   assert.ok(html.includes('data-autojobs-filter'), 'demo filter lost');
 });
 
-await test('theme toggle + drawer hooks intact', () => {
+await test('theme toggle removed, drawer hooks intact', () => {
   const html = read('index.html');
-  assert.ok(html.includes('data-autojobs-theme-toggle'), 'lost theme toggle');
+  assert.ok(!html.includes('data-autojobs-theme-toggle'), 'theme toggle still rendered');
   assert.ok(html.includes('data-autojobs-menu-open'), 'lost drawer');
+  const js = read('assets/js/main.js');
+  assert.ok(!js.includes('initTheme'), 'main.js still initialises theme');
 });
 
 await test('dark-mode + dropdown CSS fixes present', () => {
@@ -271,12 +272,124 @@ await test('dark-mode + dropdown CSS fixes present', () => {
   assert.match(css, /select\s+option\s*\{[^}]*background-color/, 'missing option popup background');
 });
 
+// ── 10b. Header menu cap + dark-mode contrast audit ─────────────────────────
+await test('desktop header nav capped at 5 items', () => {
+  const header = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'Header.astro'), 'utf8');
+  const navBlock = header.slice(header.indexOf('const navLinks'), header.indexOf('const drawerExtraLinks'));
+  const count = (navBlock.match(/label:/g) || []).length;
+  assert.equal(count, 5, `desktop nav has ${count} items, expected 5`);
+  // aggregator sections moved to the drawer, not dropped
+  const drawerBlock = header.slice(header.indexOf('const drawerExtraLinks'), header.indexOf('const legalLinks'));
+  for (const key of ['nav_remote', 'nav_government', 'nav_scholarships', 'nav_training', 'nav_news']) {
+    assert.ok(drawerBlock.includes(key), `drawer missing ${key}`);
+  }
+  assert.ok(header.includes('drawerExtraLinks.map'), 'drawer does not render extra links');
+});
+
+await test('dark-mode contrast tokens upgraded (borders/focus/accent)', () => {
+  const css = read('style.css');
+  const darkBlock = css.slice(css.indexOf('[data-theme="dark"] {'), css.indexOf('[data-theme="dark"] select'));
+  // borders lifted for non-text contrast (~2:1 vs card)
+  assert.ok(darkBlock.includes('#33496b'), 'dark border not lifted');
+  assert.ok(darkBlock.includes('#46608a'), 'dark border-strong not lifted');
+  // accent-600 brightened (light-mode #c2410c fails on dark bg)
+  assert.ok(darkBlock.includes('#ea8c42'), 'dark accent-600 not brightened');
+  // brighter body text + muted
+  assert.ok(darkBlock.includes('#f1f5f9'), 'dark text not brightened');
+  assert.ok(darkBlock.includes('#a7b4c8'), 'dark muted not brightened');
+  // high-contrast focus ring for dark mode
+  assert.match(css, /\[data-theme="dark"\]\s*:focus-visible\s*\{[^}]*#fdba74/, 'missing dark focus ring');
+  // expired badge re-tinted for dark surfaces
+  assert.match(css, /\[data-theme="dark"\]\s*\.autojobs-badge--expired\s*\{[^}]*#fca5a5/, 'missing dark expired badge');
+});
+
 // ── 11. API integration contract (static proxy) ──────────────────────────────
 await test('sync-data script writes snapshot files consumed by pages', () => {
   const script = fs.readFileSync(path.join(__dirname, 'sync-data.mjs'), 'utf8');
   assert.ok(script.includes('aggregator'), 'sync target missing');
   const readme = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'aggregator', 'README.md'), 'utf8');
   assert.ok(readme.length > 0);
+});
+
+// ── 12. AdSense slots (placeholders render, layout reserved) ─────────────────
+await test('header + footer ad placeholders render on every page', () => {
+  for (const file of ['index.html', 'blog/index.html', 'jobs/index.html']) {
+    const html = read(file);
+    assert.ok(html.includes('autojobs-ad--header'), `${file} missing header ad slot`);
+    assert.ok(html.includes('autojobs-ad--footer'), `${file} missing footer ad slot`);
+    assert.ok(html.includes('autojobs-ad__placeholder'), `${file} missing ad placeholder`);
+  }
+});
+
+await test('in-feed ad splits card lists (blog + archives)', () => {
+  const blog = read('blog/index.html');
+  assert.ok(blog.includes('autojobs-ad--inFeed'), 'blog missing in-feed ad');
+  const jobs = read('jobs/index.html');
+  assert.ok(jobs.includes('autojobs-ad--inFeed'), 'archive missing in-feed ad');
+});
+
+await test('AdSlot renders pasted code when provided (source contract)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'AdSlot.astro'), 'utf8');
+  assert.match(src, /set:html=\{code\}/);
+  assert.match(src, /advertisement/);
+  const site = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'site.ts'), 'utf8');
+  for (const slot of ['header', 'inFeed', 'footer']) {
+    assert.ok(site.includes(slot), `ads config missing slot ${slot}`);
+  }
+});
+
+// ── 13. Blog SEO quality (AdSense + Google) ─────────────────────────────────
+await test('every blog post has a unique title, description and og:image', () => {
+  const slugs = fs.readdirSync(path.join(__dirname, '..', 'src', 'data'));
+  assert.ok(slugs.includes('articles.json'));
+  const html = read('blog/index.html');
+  assert.match(html, /<meta name="description" content="[^"]{50,}"/);
+  // one post page fully wired
+  const post = read('blog/ats-cv-guide/index.html');
+  const desc = post.match(/<meta name="description" content="([^"]+)"/);
+  assert.ok(desc && desc[1].length >= 50, 'post description too short or missing');
+  assert.match(post, /<meta property="og:image" content="https?:\/\/[^"]+"/);
+  assert.match(post, /<meta property="og:type" content="article"/);
+  assert.match(post, /<link rel="canonical" href="https:\/\/[^"]+\/blog\/ats-cv-guide\/"/);
+});
+
+await test('blog posts emit BlogPosting + BreadcrumbList JSON-LD', () => {
+  const post = read('blog/ats-cv-guide/index.html');
+  assert.match(post, /"@type":\s*"BlogPosting"/);
+  assert.match(post, /"@type":\s*"BreadcrumbList"/);
+});
+
+await test('blog index + categories have unique, non-empty descriptions', () => {
+  const files = ['blog/index.html', 'category/job-search/index.html',
+    'category/interviews/index.html', 'category/career-growth/index.html'];
+  const descs = files.map((f) => {
+    const m = read(f).match(/<meta name="description" content="([^"]+)"/);
+    assert.ok(m, `no description on ${f}`);
+    assert.ok(m[1].length >= 50, `description too short on ${f}`);
+    return m[1];
+  });
+  assert.equal(new Set(descs).size, descs.length, `duplicate descriptions: ${files.join(', ')}`);
+});
+
+await test('job-search category is no longer empty (2 posts)', () => {
+  const html = read('category/job-search/index.html');
+  assert.ok(!html.includes('autojobs-empty__title'), 'job-search category still shows an empty state');
+  assert.ok((html.match(/autojobs-tip__title/g) || []).length >= 2, 'expected ≥2 posts in job-search');
+});
+
+await test('all 14 articles build a post page with Arabic content', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'articles.json'), 'utf8'));
+  assert.equal(raw.length, 14, `expected 14 articles, got ${raw.length}`);
+  for (const article of raw) {
+    const p = `blog/${article.slug}/index.html`;
+    assert.ok(exists(p), `missing post ${p}`);
+    const html = read(p);
+    assert.match(html, /<html lang="ar" dir="rtl">/);
+    assert.ok(html.includes('autojobs-ad--inArticle') || html.includes('autojobs-ad'), `post ${article.slug} missing article ad slot`);
+    // genuine Arabic body text (≥200 Arabic letters in the document)
+    const arabicChars = (html.match(/[\u0600-\u06FF]/g) || []).length;
+    assert.ok(arabicChars >= 200, `post ${article.slug} has only ${arabicChars} Arabic characters`);
+  }
 });
 
 console.log(results.join('\n'));

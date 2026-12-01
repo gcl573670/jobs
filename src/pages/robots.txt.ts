@@ -12,7 +12,6 @@ export const GET: APIRoute = () => {
     'Allow: /',
     '',
     'Disallow: /search/',
-    'Disallow: /en/search/',
     '',
     `Sitemap: ${new URL('/sitemap.xml', site).toString()}`,
     '',

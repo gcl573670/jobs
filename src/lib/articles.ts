@@ -53,8 +53,8 @@ export function articleTitle(article: Article, lang: Lang): string {
   return articleLang(article, lang).title;
 }
 
-export function articleUrl(article: Article, lang: Lang): string {
-  return lang === 'en' ? `/en/blog/${article.slug}/` : `/blog/${article.slug}/`;
+export function articleUrl(article: Article, _lang: Lang): string {
+  return `/blog/${article.slug}/`;
 }
 
 /** Excerpt with the card's word cap applied (get_the_excerpt + trim). */
@@ -72,8 +72,8 @@ export function blogTermName(slug: string, lang: Lang): string {
   return term ? term[lang] : slug;
 }
 
-export function blogTermUrl(slug: string, lang: Lang): string {
-  return lang === 'en' ? `/en/category/${slug}/` : `/category/${slug}/`;
+export function blogTermUrl(slug: string, _lang: Lang): string {
+  return `/category/${slug}/`;
 }
 
 export function articlesInCategory(slug: string): Article[] {

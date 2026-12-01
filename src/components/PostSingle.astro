@@ -3,6 +3,7 @@
  * Single blog post — single.php.
  */
 import Icon from './Icon.astro';
+import AdSlot from './AdSlot.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import ShareButtons from './ShareButtons.astro';
 import Sidebar from './Sidebar.astro';
@@ -27,7 +28,7 @@ const permalink = ctx.abs(ctx.pagePath);
 const cover = article.image;
 const catName = blogTermName(article.category, lang);
 const catUrl = blogTermUrl(article.category, lang);
-const homePath = lang === 'ar' ? '/' : '/en/';
+const homePath = '/';
 
 const sorted = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime());
 const index = sorted.findIndex((item) => item.slug === article.slug);
@@ -72,6 +73,8 @@ const older = index >= 0 && index < sorted.length - 1 ? sorted[index + 1] : null
         }
 
         <div class="autojobs-content" set:html={articleContent(article, lang)} />
+
+        <AdSlot slot="inArticle" />
 
         <ShareButtons ctx={ctx} url={permalink} title={articleTitle(article, lang)} kind="article" />
 

@@ -3,6 +3,7 @@
  * Single job view — single-job.php.
  */
 import Icon from './Icon.astro';
+import AdSlot from './AdSlot.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import ShareButtons from './ShareButtons.astro';
 import Sidebar from './Sidebar.astro';
@@ -35,7 +36,7 @@ const deadline = job.expiry ? fmtDate(job.expiry, lang) : t('not_specified');
 const apply = job.apply;
 const gate = options.applyGate && apply && !expired;
 const seconds = options.applyCountdown;
-const homePath = lang === 'ar' ? '/' : '/en/';
+const homePath = '/';
 const related = relatedJobs(job, 3);
 ---
 
@@ -149,7 +150,7 @@ const related = relatedJobs(job, 3);
         <ShareButtons ctx={ctx} url={permalink} title={jobTitle(job, lang)} kind="job" />
 
         <div class="autojobs-apply" id="autojobs-apply">
-          {options.ads.beforeApply && <div class="autojobs-ad" set:html={options.ads.beforeApply} />}
+          {options.ads.beforeApply && <AdSlot slot="beforeApply" />}
 
           <div class="autojobs-apply__box">
             <div class="autojobs-apply__head">

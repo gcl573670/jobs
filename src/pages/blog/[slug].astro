@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import PostSingle from '../../components/PostSingle.astro';
 import { makeCtx } from '../../lib/ctx';
 import { allArticles, articleExcerpt, articleTitle, type Article } from '../../lib/articles';
+import { blogGraph } from '../../lib/seo';
 
 export function getStaticPaths() {
   return allArticles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
@@ -15,6 +16,10 @@ const { article } = Astro.props as { article: Article };
 const lang = 'ar' as const;
 const current = `/blog/${article.slug}/`;
 const ctx = makeCtx(lang, current);
+
+const homeUrl = ctx.abs('/');
+const permalink = ctx.abs(current);
+const jsonLd = [blogGraph(article, lang, permalink, homeUrl)];
 ---
 
 <Base
@@ -22,6 +27,9 @@ const ctx = makeCtx(lang, current);
   current={current}
   title={articleTitle(article, lang)}
   description={articleExcerpt(article, lang, 20)}
+  image={article.image}
+  ogType="article"
+  jsonLd={jsonLd}
 >
   <PostSingle ctx={ctx} article={article} />
 </Base>

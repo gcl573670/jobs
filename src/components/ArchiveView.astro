@@ -4,6 +4,7 @@
  * Used by /jobs/, and the category/location/type tax archives.
  */
 import Breadcrumbs from './Breadcrumbs.astro';
+import AdSlot from './AdSlot.astro';
 import FilterBar from './FilterBar.astro';
 import JobCard from './JobCard.astro';
 import Sidebar from './Sidebar.astro';
@@ -29,6 +30,8 @@ const matched = filterJobs(selected);
 const jobs = liveJobs();
 const first = Math.min(options.jobsPerPage, matched.length);
 const maxPages = Math.max(1, Math.ceil(jobs.length / options.jobsPerPage));
+/** Split point so the in-feed ad renders between cards (CLS-safe). */
+const half = Math.ceil(jobs.length / 2);
 ---
 
 <div class="autojobs-page-head">
@@ -53,7 +56,9 @@ const maxPages = Math.max(1, Math.ceil(jobs.length / options.jobsPerPage));
       </p>
 
       <div class="autojobs-grid" data-autojobs-results>
-        {jobs.map((job) => <JobCard ctx={ctx} job={job} filterable />)}
+        {jobs.slice(0, half).map((job) => <JobCard ctx={ctx} job={job} filterable />)}
+        <AdSlot slot="inFeed" />
+        {jobs.slice(half).map((job) => <JobCard ctx={ctx} job={job} filterable />)}
 
         <div class="autojobs-empty" data-autojobs-empty hidden={matched.length > 0}>
           <span class="autojobs-empty__icon"><Icon name="search" size={30} /></span>

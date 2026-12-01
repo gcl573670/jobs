@@ -4,9 +4,10 @@
  */
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { fmt, t, type Lang } from '../data/i18n';
-import { options, site, siteName, siteTagline, type LegalKey } from '../data/site';
-import { makeCtx, alternatePaths } from '../lib/ctx';
+import { options, type LegalKey } from '../data/site';
+import { makeCtx } from '../lib/ctx';
 import { absUrl, siteGraph } from '../lib/seo';
 
 interface Props {
@@ -15,16 +16,16 @@ interface Props {
   current: string;
   title?: string;
   description?: string;
+  /** Social-preview image (defaults to the site-wide hero image). */
+  image?: string;
+  /** og:type — pass "article" on blog posts. */
+  ogType?: string;
   bodyClass?: string;
   legalKey?: LegalKey;
   /** Extra JSON-LD script tags. */
   jsonLd?: string[];
-  /** Override the hreflang pair (used by the 404 page). */
-  hreflang?: { ar: string; en: string };
-  /** Add <meta name="robots" content="noindex"> (404 page). */
+  /** Add <meta name="robots" content="noindex"> (404/search pages). */
   noindex?: boolean;
-  /** Override the language-switch target (404 page → /en/). */
-  switchUrl?: string;
   /** Preload the hero background (front page only). */
   preloadHero?: boolean;
 }
@@ -34,6 +35,8 @@ const {
   current,
   title,
   description,
+  image,
+  ogType = 'website',
   bodyClass = '',
   legalKey,
   jsonLd = [],
@@ -41,20 +44,15 @@ const {
 } = Astro.props;
 
 const ctx = makeCtx(lang, current, legalKey);
-if (Astro.props.switchUrl) {
-  ctx.switchUrl = Astro.props.switchUrl;
-}
-const alt = Astro.props.hreflang ?? alternatePaths(current, legalKey);
 
 const pageTitle = title
   ? `${title} – ${ctx.siteName}`
   : `${ctx.siteName} – ${ctx.siteTagline}`;
 const metaDescription = description ?? ctx.siteTagline;
+const ogImage = ctx.abs(image ?? '/assets/images/hero-bg.jpg');
 
 const fontsUrl =
-  lang === 'en'
-    ? 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap'
-    : 'https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap';
 
 const bodyClasses = ['autojobs-body', `autojobs-lang-${lang}`, bodyClass]
   .filter(Boolean)
@@ -108,17 +106,16 @@ const config = {
     <meta name="description" content={metaDescription} />
     {Astro.props.noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={ctx.abs(ctx.pagePath)} />
-    <link rel="alternate" hreflang="ar" href={ctx.abs(alt.ar)} />
-    <link rel="alternate" hreflang="en" href={ctx.abs(alt.en)} />
-    <link rel="alternate" hreflang="x-default" href={ctx.abs(alt.ar)} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={ctx.abs(ctx.pagePath)} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:site_name" content={ctx.siteName} />
-    <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
+    <meta property="og:locale" content="ar_AR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -135,22 +132,6 @@ const config = {
     />
     <noscript><link rel="stylesheet" href={fontsUrl} /></noscript>
 
-    <script is:inline>
-      (function () {
-        try {
-          var theme = localStorage.getItem('autojobs-theme');
-          if (theme === 'dark' || theme === 'light') {
-            var root = document.documentElement;
-            if (theme === 'dark') {
-              root.setAttribute('data-theme', 'dark');
-            } else {
-              root.removeAttribute('data-theme');
-            }
-          }
-        } catch (e) {}
-      })();
-    </script>
-
     <Fragment set:html={siteGraph(lang, homeUrl)} />
     {jsonLd.map((snippet) => <Fragment set:html={snippet} />)}
   </head>
@@ -159,13 +140,17 @@ const config = {
 
     <Header ctx={ctx} />
 
-    {options.ads.header && (
-      <div class="autojobs-container autojobs-ad-wrap" set:html={options.ads.header} />
-    )}
+    <div class="autojobs-container autojobs-ad-wrap">
+      <AdSlot slot="header" />
+    </div>
 
     <main id="autojobs-main" class="autojobs-main">
       <slot />
     </main>
+
+    <div class="autojobs-container autojobs-ad-wrap">
+      <AdSlot slot="footer" />
+    </div>
 
     <Footer ctx={ctx} />
 

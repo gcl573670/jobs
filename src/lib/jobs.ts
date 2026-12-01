@@ -94,8 +94,8 @@ export function jobSalary(job: Job, lang: Lang): string {
   return lang === 'ar' ? job.salaryAr : job.salary;
 }
 
-export function jobUrl(job: Job, lang: Lang): string {
-  return lang === 'en' ? `/en/jobs/${job.slug}/` : `/jobs/${job.slug}/`;
+export function jobUrl(job: Job, _lang: Lang): string {
+  return `/jobs/${job.slug}/`;
 }
 
 /** Excerpt shown on cards — mirrors post_excerpt / _job_excerpt_en. */

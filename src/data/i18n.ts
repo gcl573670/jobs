@@ -93,6 +93,14 @@ export const strings: Dict = {
   companies_hiring_sub: { ar: 'أبرز الشركات التي نشرت وظائف جديدة هذا الأسبوع.', en: 'Leading employers with fresh openings this week.' },
   career_advice: { ar: 'نصائح مهنية', en: 'Career Advice' },
   career_advice_sub: { ar: 'مقالات تساعدك على التقدم في مسارك الوظيفي.', en: 'Practical articles to move your career forward.' },
+  blog_index_desc: {
+    ar: 'مقالات عربية عملية عن البحث عن عمل، كتابة السيرة الذاتية، مقابلات التوظيف، العمل عن بُعد والراتب — مكتوبة من خبرة حقيقية في سوق عمل الوطن العربي.',
+    en: 'Practical articles on job hunting, CV writing, interviews, remote work and salaries — written for the Arab job market.',
+  },
+  category_index_desc: {
+    ar: 'أحدث المقالات ضمن هذا التصنيف، مع نصائح عملية تساعدك على التقدم في مسارك الوظيفي خطوة بخطوة.',
+    en: 'The latest articles in this category, with practical tips to move your career forward step by step.',
+  },
   all_articles: { ar: 'كل المقالات', en: 'All articles' },
   read_article: { ar: 'اقرأ المقال', en: 'Read article' },
   cta_title: { ar: 'وظيفتك القادمة تبعد نقرة واحدة', en: 'Your next job is one click away' },

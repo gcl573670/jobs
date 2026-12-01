@@ -7,6 +7,7 @@ import { site, siteName, siteTagline } from '../data/site';
 import { termName } from '../data/terms';
 import { fmtDate, isExpired, isoDate, toDate } from './dates';
 import { jobCompany, jobLang, jobSalary, type Job } from './jobs';
+import { articleLang, blogTermName, type Article } from './articles';
 
 const EMPLOYMENT_MAP: Record<string, string> = {
   'full-time': 'FULL_TIME',
@@ -88,6 +89,46 @@ export function breadcrumbGraph(items: BreadcrumbItem[]): string {
     ...(item.url ? { item: item.url } : {}),
   }));
   return scriptLd([{ '@type': 'BreadcrumbList', itemListElement: elements }]);
+}
+
+/** BlogPosting + BreadcrumbList graph for a single blog post. */
+export function blogGraph(
+  article: Article,
+  lang: Lang,
+  permalink: string,
+  homeUrl: string,
+): string {
+  const data = articleLang(article, lang);
+  const catName = blogTermName(article.category, lang);
+  const catUrl = `${homeUrl}category/${article.category}/`;
+  const imageUrl = new URL(article.image, homeUrl).toString();
+
+  const blogPosting: Record<string, unknown> = {
+    '@type': 'BlogPosting',
+    '@id': `${permalink}#blogposting`,
+    headline: data.title,
+    description: data.excerpt,
+    image: imageUrl,
+    datePublished: isoDate(article.date),
+    dateModified: isoDate(article.date),
+    inLanguage: lang,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': permalink },
+    articleSection: catName,
+    author: { '@type': 'Organization', name: siteName(lang), url: homeUrl },
+    publisher: { '@id': `${homeUrl}#organization` },
+  };
+
+  const breadcrumbs: Record<string, unknown> = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: siteName(lang), item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'المدونة', item: `${homeUrl}blog/` },
+      { '@type': 'ListItem', position: 3, name: catName, item: catUrl },
+      { '@type': 'ListItem', position: 4, name: data.title },
+    ],
+  };
+
+  return scriptLd([blogPosting, breadcrumbs]);
 }
 
 /** JobPosting graph for a single job view. */

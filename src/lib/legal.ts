@@ -30,10 +30,5 @@ export function legalContent(key: LegalKey, lang: Lang): string {
     .replaceAll('{$email}', site.email)
     .replaceAll('{{THEME}}', '');
 
-  // English pages live under /en/ — prefix their internal links.
-  if (lang === 'en') {
-    html = html.replace(/href="(\/(?!en\/)[^"]*)"/g, (match, path) => `href="/en${path}"`);
-  }
-
   return html;
 }

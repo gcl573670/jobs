@@ -4,6 +4,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import TipCard from '../../components/TipCard.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import { makeCtx } from '../../lib/ctx';
@@ -14,9 +15,11 @@ const current = '/blog/';
 const ctx = makeCtx(lang, current);
 
 const articles = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTime());
+/** Split point so the in-feed ad renders between cards (CLS-safe). */
+const half = Math.ceil(articles.length / 2);
 ---
 
-<Base lang={lang} current={current} title={ctx.t('nav_blog')} description={ctx.t('career_advice_sub')}>
+<Base lang={lang} current={current} title={ctx.t('nav_blog')} description={ctx.t('blog_index_desc')}>
   <div class="autojobs-page-head">
     <div class="autojobs-container">
       <Breadcrumbs ctx={ctx} items={[
@@ -34,7 +37,11 @@ const articles = [...allArticles].sort((a, b) => b.date.getTime() - a.date.getTi
         {
           articles.length > 0 ? (
             <div class="autojobs-tips-grid autojobs-tips-grid--wide">
-              {articles.map((article) => (
+              {articles.slice(0, half).map((article) => (
+                <TipCard ctx={ctx} article={article} level={2} words={22} />
+              ))}
+              <AdSlot slot="inFeed" />
+              {articles.slice(half).map((article) => (
                 <TipCard ctx={ctx} article={article} level={2} words={22} />
               ))}
             </div>

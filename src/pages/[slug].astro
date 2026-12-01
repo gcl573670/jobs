@@ -11,6 +11,7 @@ import ContactForm from '../components/ContactForm.astro';
 import { makeCtx } from '../lib/ctx';
 import { legalMap, type LegalKey } from '../data/site';
 import { legalContent, legalTitle } from '../lib/legal';
+import { trimWords } from '../lib/dates';
 
 export function getStaticPaths() {
   return (Object.keys(legalMap) as LegalKey[]).map((key) => ({
@@ -26,12 +27,14 @@ const ctx = makeCtx(lang, current, key);
 
 const title = legalTitle(key, lang);
 const content = legalContent(key, lang);
+// Meta description: first ~30 words of the page text, tag-stripped.
+const description = trimWords(content.replace(/<[^>]*>/g, ' '), 30);
 const shortcode = '[autojobs_contact_form]';
 const isContact = content.includes(shortcode);
 const [before, after] = isContact ? content.split(shortcode) : [content, ''];
 ---
 
-<Base lang={lang} current={current} legalKey={key} title={title}>
+<Base lang={lang} current={current} legalKey={key} title={title} description={description}>
   <div class="autojobs-page-head autojobs-page-head--simple">
     <div class="autojobs-container">
       <Breadcrumbs ctx={ctx} items={[

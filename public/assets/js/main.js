@@ -1,14 +1,13 @@
 /**
  * AutoJobs Pro — front-end behaviour (vanilla JS only), static build.
- * Theme toggle, drawer, sticky header, client-side filtering + load more,
- * search results, apply gate, copy/share, contact form and job alerts.
+ * Drawer, sticky header, client-side filtering + load more, search results,
+ * apply gate, copy/share, contact form and job alerts.
  */
 ( function () {
 	'use strict';
 
 	var config = window.AutoJobs || {};
 	var strings = config.strings || {};
-	var root = document.documentElement;
 
 	function query( selector, scope ) {
 		return ( scope || document ).querySelector( selector );
@@ -67,45 +66,6 @@
 		} ).then( function ( response ) {
 			return response.json().catch( function () {
 				return { success: response.ok };
-			} );
-		} );
-	}
-
-	/* ---------------------------------------------------------------- *
-	 * Colour scheme
-	 * ---------------------------------------------------------------- */
-	function initTheme() {
-		var toggles = queryAll( '[data-autojobs-theme-toggle]' );
-
-		if ( ! toggles.length ) {
-			return;
-		}
-
-		function sync( theme ) {
-			toggles.forEach( function ( button ) {
-				button.setAttribute( 'aria-pressed', theme === 'dark' ? 'true' : 'false' );
-			} );
-		}
-
-		sync( root.getAttribute( 'data-theme' ) === 'dark' ? 'dark' : 'light' );
-
-		toggles.forEach( function ( button ) {
-			button.addEventListener( 'click', function () {
-				var next = root.getAttribute( 'data-theme' ) === 'dark' ? 'light' : 'dark';
-
-				if ( next === 'dark' ) {
-					root.setAttribute( 'data-theme', 'dark' );
-				} else {
-					root.removeAttribute( 'data-theme' );
-				}
-
-				try {
-					localStorage.setItem( 'autojobs-theme', next );
-				} catch ( error ) {
-					/* Storage may be disabled; the theme still applies to this page. */
-				}
-
-				sync( next );
 			} );
 		} );
 	}
@@ -863,7 +823,6 @@
 	}
 
 	function boot() {
-		initTheme();
 		initHeader();
 		initDrawer();
 		initFilter();

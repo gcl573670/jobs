@@ -1,0 +1,30 @@
+---
+/**
+ * AdSense slot (ported from autojobs_ad() in the original theme).
+ *
+ * When the slot has pasted code it renders the ad markup; otherwise it
+ * renders a reserved placeholder (label + CLS-safe dashed box) so the three
+ * common slots — header, in-feed and footer — always occupy their space
+ * before AdSense approval. Paste real code into options.ads to activate.
+ */
+import { options } from '../data/site';
+import { t } from '../data/i18n';
+
+interface Props {
+  /** options.ads key: header | belowHero | inArticle | beforeApply | sidebar | inFeed | footer */
+  slot: string;
+  /** CSS variant (autojobs-ad--{variant}); defaults to the slot name. */
+  variant?: string;
+}
+
+const { slot, variant = slot } = Astro.props;
+const code = (options.ads[slot] ?? '').trim();
+const label = t('advertisement', 'ar');
+---
+
+<div class={`autojobs-ad autojobs-ad--${variant}`}>
+  <span class="autojobs-ad__label">{label}</span>
+  <div class="autojobs-ad__box">
+    {code ? <Fragment set:html={code} /> : <span class="autojobs-ad__placeholder" aria-hidden="true"></span>}
+  </div>
+</div>

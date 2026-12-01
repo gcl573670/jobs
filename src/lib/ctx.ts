@@ -1,8 +1,8 @@
 /**
  * Per-page rendering context: language, translations and URL helpers.
  *
- * Arabic is the canonical language at the root ("/"); the English site lives
- * under "/en/". Canonical paths are always stored in Arabic form.
+ * The site is Arabic-only: Arabic is canonical at the root ("/") and every
+ * canonical path is stored in Arabic form.
  */
 import { fmt, t, type Lang } from '../data/i18n';
 import { legalMap, siteName, siteTagline, type LegalKey } from '../data/site';
@@ -18,10 +18,8 @@ export interface Ctx {
   u: (path: string) => string;
   /** Canonical (Arabic-form) path of the current page. */
   current: string;
-  /** Actual served path of this page (with /en prefix / legal EN slug). */
+  /** Actual served path of this page (legal pages use their AR slug). */
   pagePath: string;
-  /** URL of the counterpart language for the current page. */
-  switchUrl: string;
   /** Site name / tagline in the active language. */
   siteName: string;
   siteTagline: string;
@@ -34,26 +32,11 @@ export interface Ctx {
 export function makeCtx(lang: Lang, current: string, legalKey?: LegalKey): Ctx {
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
-  const u = (path: string): string => (lang === 'en' ? `/en${path}` : path);
+  const u = (path: string): string => path;
 
-  const legal = (key: LegalKey): string => {
-    const slug = legalMap[key][lang];
-    return lang === 'en' ? `/en/${slug}/` : `/${slug}/`;
-  };
+  const legal = (key: LegalKey): string => `/${legalMap[key][lang]}/`;
 
-  let switchUrl: string;
-  let pagePath: string;
-  if (legalKey) {
-    switchUrl = lang === 'ar'
-      ? `/en/${legalMap[legalKey].en}/`
-      : `/${legalMap[legalKey].ar}/`;
-    pagePath = lang === 'en'
-      ? `/en/${legalMap[legalKey].en}/`
-      : `/${legalMap[legalKey].ar}/`;
-  } else {
-    switchUrl = lang === 'ar' ? `/en${current}` : current;
-    pagePath = lang === 'en' ? `/en${current}` : current;
-  }
+  const pagePath = legalKey ? `/${legalMap[legalKey][lang]}/` : current;
 
   const site = new URL(import.meta.env.SITE);
 
@@ -65,21 +48,9 @@ export function makeCtx(lang: Lang, current: string, legalKey?: LegalKey): Ctx {
     u,
     current,
     pagePath,
-    switchUrl,
     siteName: siteName(lang),
     siteTagline: siteTagline(lang),
     abs: (path) => new URL(path, site).toString(),
     legal,
   };
-}
-
-/** Language counterpart of a canonical path (used by hreflang alternates). */
-export function alternatePaths(current: string, legalKey?: LegalKey): { ar: string; en: string } {
-  if (legalKey) {
-    return {
-      ar: `/${legalMap[legalKey].ar}/`,
-      en: `/en/${legalMap[legalKey].en}/`,
-    };
-  }
-  return { ar: current, en: `/en${current}` };
 }

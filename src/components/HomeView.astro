@@ -4,6 +4,7 @@
  * Every section is populated from live data and honours the theme options.
  */
 import Icon from './Icon.astro';
+import AdSlot from './AdSlot.astro';
 import FilterBar from './FilterBar.astro';
 import JobCard from './JobCard.astro';
 import Sidebar from './Sidebar.astro';
@@ -114,7 +115,11 @@ const steps = [
   )
 }
 
-{options.ads.belowHero && <div class="autojobs-container autojobs-ad-wrap" set:html={options.ads.belowHero} />}
+{options.ads.belowHero && (
+  <div class="autojobs-container autojobs-ad-wrap">
+    <AdSlot slot="belowHero" />
+  </div>
+)}
 
 {
   options.showCategories && (

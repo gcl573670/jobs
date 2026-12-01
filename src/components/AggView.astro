@@ -7,6 +7,7 @@
  * (b) country with no verified coverage, (c) filters too narrow.
  */
 import Breadcrumbs from './Breadcrumbs.astro';
+import AdSlot from './AdSlot.astro';
 import AggFilterBar from './AggFilterBar.astro';
 import AggCard from './AggCard.astro';
 import Icon from './Icon.astro';
@@ -53,6 +54,8 @@ const { t } = ctx;
 const total = items.length;
 const initial = Math.min(pageSize, total);
 const maxPages = Math.max(1, Math.ceil(total / pageSize));
+/** Split point so the in-feed ad renders between cards (CLS-safe). */
+const half = Math.ceil(total / 2);
 
 const emptyTitle =
   emptyVariant === 'country' ? t('agg_empty_country_title') : emptyVariant === 'filters' ? t('agg_empty_filters_title') : t('agg_empty_title');
@@ -98,7 +101,9 @@ const emptyText =
       }
 
       <div class="autojobs-grid" data-autojobs-results>
-        {items.map((item) => <AggCard ctx={ctx} item={item} filterable />)}
+        {items.slice(0, half).map((item) => <AggCard ctx={ctx} item={item} filterable />)}
+        <AdSlot slot="inFeed" />
+        {items.slice(half).map((item) => <AggCard ctx={ctx} item={item} filterable />)}
 
         <div class="autojobs-empty" data-autojobs-empty hidden={total > 0}>
           <span class="autojobs-empty__icon"><Icon name="search" size={30} /></span>

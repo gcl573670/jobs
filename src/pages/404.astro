@@ -12,15 +12,11 @@ import { liveJobs } from '../lib/jobs';
 const lang = 'ar' as const;
 const current = '/404/';
 const ctx = makeCtx(lang, current);
-// There is no /en/404/ page — the language switch and hreflang pair point at
-// the two homepages instead (Cloudflare serves this file for every language).
-const hreflang = { ar: '/', en: '/en/' };
-const switchUrl = '/en/';
 
 const latest = liveJobs().slice(0, 3);
 ---
 
-<Base lang={lang} current={current} title={ctx.t('page_not_found')} description={ctx.t('not_found_text')} hreflang={hreflang} switchUrl={switchUrl} noindex={true}>
+<Base lang={lang} current={current} title={ctx.t('page_not_found')} description={ctx.t('not_found_text')} noindex={true}>
   <div class="autojobs-container autojobs-404">
     <div class="autojobs-404__inner">
       <span class="autojobs-404__code" aria-hidden="true">404</span>
