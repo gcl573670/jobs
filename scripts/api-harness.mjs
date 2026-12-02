@@ -101,7 +101,8 @@ export function seedContent(db, overrides = {}) {
     description_ar: overrides.description_ar ?? null,
     company: overrides.company ?? 'Acme',
     city: overrides.city ?? null,
-    country_code: overrides.country_code ?? 'AE',
+    // explicit null (unknown country) must stay null — `??` would hide it
+    country_code: 'country_code' in overrides ? overrides.country_code : 'AE',
     // default to a valid seeded category; call sites should override for uniqueness
   category_slug: overrides.category_slug ?? 'it-software',
     employment_type: overrides.employment_type ?? 'full_time',

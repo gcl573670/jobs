@@ -211,14 +211,37 @@ await test('/api/stats aggregate shape', async () => {
   const res = await stats.onRequestGet({ request: makeRequest('http://x/api/stats'), env: makeEnv(await db()) });
   const body = await res.json();
   assert.equal(body.data.total_active, 5);
-  // rows 3–5 share the fixture default country AE; only rows 1 & 2 differ
-  assert.equal(body.data.countries.AE, 2);
+  // row1 = AE, row2 = SA, row3 news = NULL (→ XX), rows 4–5 = JO
+  assert.equal(body.data.countries.AE, 1); // the null-country news row is bucketed as XX
+  assert.equal(body.data.countries.XX, 1);
   assert.equal(body.data.countries.SA, 1);
   assert.equal(body.data.types.news, 1);
   assert.equal(body.data.types.scholarship, 1);
   assert.equal(body.data.types.training, 1);
   assert.ok(Array.isArray(body.data.sources));
   assert.equal(body.data.sources.length, 32); // all 32 seeded sources reported
+});
+
+await test('/api/stats total_active excludes expired rows', async () => {
+  const d = await db();
+  await seedContent(d, {
+    id: 'testexpired000001', source_id: 'himalayas', external_id: 'ext-exp',
+    content_type: 'job', title: 'expired job', status: 'expired',
+    country_code: 'AE', original_url: 'https://example.com/expired-job',
+    published_at: '2026-01-01T00:00:00Z',
+  });
+  const res = await stats.onRequestGet({ request: makeRequest('http://x/api/stats'), env: makeEnv(d) });
+  const body = await res.json();
+  assert.equal(body.data.total_active, 5, 'expired rows must not count as active');
+  assert.equal(body.data.total_expired, 1);
+});
+
+await test('/api/countries buckets NULL country_code as XX (honest unknown count)', async () => {
+  const res = await countries.onRequestGet({ request: makeRequest('http://x/api/countries'), env: makeEnv(await db()) });
+  const body = await res.json();
+  const xx = body.data.find((c) => c.code === 'XX');
+  assert.ok(xx, 'missing XX pseudo country');
+  assert.equal(xx.active_count, 1, 'the null-country news fixture must be counted as XX');
 });
 
 await test('admin/stats disabled without token', async () => {

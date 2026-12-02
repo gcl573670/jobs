@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const totalRow = await env.DB.prepare(
       `SELECT
-         COUNT(*) AS total_active,
+         SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS total_active,
          SUM(CASE WHEN status = 'expired' THEN 1 ELSE 0 END) AS total_expired,
          SUM(CASE WHEN is_remote = 1 AND status = 'active' THEN 1 ELSE 0 END) AS active_remote
        FROM content`,

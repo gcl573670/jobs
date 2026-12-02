@@ -22,10 +22,10 @@ export async function onRequestGet({ request, env }) {
     ).all();
 
     const countSql = type
-      ? `SELECT c2.country_code AS code, COUNT(*) AS n FROM content c2
-         WHERE c2.status = 'active' AND c2.content_type = ? GROUP BY c2.country_code`
-      : `SELECT country_code AS code, COUNT(*) AS n FROM content
-         WHERE status = 'active' GROUP BY country_code`;
+      ? `SELECT COALESCE(c2.country_code, 'XX') AS code, COUNT(*) AS n FROM content c2
+         WHERE c2.status = 'active' AND c2.content_type = ? GROUP BY code`
+      : `SELECT COALESCE(country_code, 'XX') AS code, COUNT(*) AS n FROM content
+         WHERE status = 'active' GROUP BY code`;
     const countStatement = env.DB.prepare(countSql);
     const countBound = type ? countStatement.bind(type) : countStatement;
     const { results: counts } = await countBound.all();
