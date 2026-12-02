@@ -17,7 +17,7 @@
  */
 
 import type { Env, NormalizedRecord, SourceRow, SyncSummary } from './types.ts';
-import { adapterFor, allowedHostsFor, type FetchText } from './sources/index.ts';
+import { adapterFor, allowedHostsFor, headersFor, type FetchText } from './sources/index.ts';
 import {
   expireContent,
   finishSyncLog,
@@ -60,6 +60,8 @@ function makeFetchText(source: SourceRow): FetchText {
         retries: 3,
         backoffBaseMs: 1_500,
         minIntervalMs: source.rate_limit_sec * 1_000,
+        // registry-driven overrides (e.g. publisher Accept / Accept-Language)
+        headers: headersFor(source),
       },
       source.id,
     );

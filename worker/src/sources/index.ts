@@ -50,3 +50,25 @@ export function allowedHostsFor(source: SourceRow): string[] {
   }
   return [...hosts];
 }
+
+/**
+ * Optional per-source HTTP headers from the registry config
+ * (`config.headers`), e.g. a publisher-specific `Accept` / `Accept-Language`
+ * for a feed behind bot rules. Only string values are kept; malformed config
+ * is ignored (same tolerance as allowedHostsFor).
+ */
+export function headersFor(source: SourceRow): Record<string, string> | undefined {
+  if (!source.config) return undefined;
+  try {
+    const config = JSON.parse(source.config) as { headers?: Record<string, unknown> };
+    const headers = config.headers;
+    if (!headers || typeof headers !== 'object') return undefined;
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(headers)) {
+      if (typeof value === 'string') out[key] = value;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  } catch {
+    return undefined;
+  }
+}

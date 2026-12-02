@@ -331,6 +331,50 @@ await test('fetcher rate-limits per source key', async () => {
   assert.ok(Date.now() - t0 >= 380, 'expected ≥ ~400ms between same-source calls');
 });
 
+const { headersFor } = await import(w('sources/index.ts'));
+
+await test('429 Retry-After is honoured up to the 120s cap', () => {
+  assert.equal(fetcher.RETRY_AFTER_CAP_MS, 120_000);
+  assert.equal(fetcher.retryDelayMs('60', 0, 1500), 60_000);
+  assert.equal(fetcher.retryDelayMs('7200', 0, 1500), 120_000, 'long cooldowns must be capped');
+  assert.ok(fetcher.retryDelayMs('0', 1, 1500) >= 3000, 'invalid Retry-After falls back to backoff');
+  assert.ok(fetcher.retryDelayMs('abc', 0, 1500) >= 1500);
+  const jittered = fetcher.retryDelayMs(null, 0, 1500);
+  assert.ok(jittered >= 1500 && jittered < 2000, `expected 1500–1999ms, got ${jittered}`);
+});
+
+await test('per-source config.headers reach the request (defaults preserved)', async () => {
+  // config parsing
+  const parsed = headersFor({ config: JSON.stringify({ headers: { Accept: 'application/rss+xml' } }) });
+  assert.equal(parsed.Accept, 'application/rss+xml');
+  assert.equal(headersFor({ config: 'not json' }), undefined);
+  assert.equal(headersFor({ config: null }), undefined);
+  assert.equal(headersFor({ config: '{"headers":{"X-Num":5}}' }), undefined); // non-strings dropped
+  // end-to-end through safeFetch
+  const realFetch = globalThis.fetch;
+  let seen;
+  globalThis.fetch = async (_url, init) => {
+    seen = init.headers;
+    return new Response('ok', { status: 200 });
+  };
+  try {
+    await fetcher.safeFetch(
+      'https://example.com/feed',
+      {
+        allowedHosts: ['example.com'],
+        retries: 0,
+        headers: { Accept: 'application/rss+xml', 'Accept-Language': 'ar' },
+      },
+      'hdr-src',
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(seen.Accept, 'application/rss+xml');
+  assert.equal(seen['Accept-Language'], 'ar');
+  assert.ok(String(seen['User-Agent']).includes('AutoJobsCollector'), 'identifying UA stays');
+});
+
 // ── Adapters with mocked fetch ───────────────────────────────────────────────
 const { adapterFor, allowedHostsFor } = await import(w('sources/index.ts'));
 const himalayas = await import(w('sources/himalayas.ts'));

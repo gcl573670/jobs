@@ -147,10 +147,17 @@ await test('no language switch or /en/ links anywhere', () => {
 // ── 6. Empty states (no fake listings) ───────────────────────────────────────
 await test('empty snapshot shows honest empty state, never fake data', () => {
   const html = read('scholarships/index.html');
-  assert.ok(html.includes('data-autojobs-empty'), 'missing empty state');
-  assert.ok(html.includes('لا توجد فرص'), 'missing Arabic empty title');
-  // no fabricated job titles from the aggregator snapshot
-  assert.ok(!html.includes('data-filter-card'), 'no cards expected with empty snapshot');
+  assert.ok(html.includes('data-autojobs-empty'), 'missing empty state container');
+  // Cards must mirror the build-time snapshot exactly — never fabricated,
+  // never missing. With an empty snapshot the Arabic empty title must show.
+  const snapshot = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'aggregator', 'scholarships.json'), 'utf8'),
+  );
+  const cards = (html.match(/data-filter-card/g) ?? []).length;
+  assert.equal(cards, snapshot.length, `cards=${cards} vs snapshot=${snapshot.length}`);
+  if (snapshot.length === 0) {
+    assert.ok(html.includes('لا توجد فرص'), 'missing Arabic empty title');
+  }
 });
 
 await test('empty state copy exists for filters and country variants', () => {

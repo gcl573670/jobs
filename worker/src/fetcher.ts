@@ -6,7 +6,8 @@
  *  - redirect: manual, every hop re-validated against the allowlist
  *  - request timeout (AbortSignal)
  *  - response size cap (streamed read, aborts past the limit)
- *  - bounded retries with exponential backoff + jitter (429/5xx/network only)
+ *  - bounded retries with exponential backoff + jitter (429/5xx/network only),
+ *    honouring the server's Retry-After (capped) so a rate-limit window can close
  *  - per-source rate limiting (min interval between calls)
  */
 
@@ -37,6 +38,29 @@ export class FetchError extends Error {
     this.kind = kind;
     this.status = status;
   }
+}
+
+/**
+ * Upper bound for a server-provided `Retry-After` wait. Cron ticks are hours
+ * apart, so honouring a long cooldown inside one tick is fine — the old 30s
+ * cap retried before the window closed and re-hit the same 429.
+ */
+export const RETRY_AFTER_CAP_MS = 120_000;
+
+/**
+ * Delay before the next retry: the server's `Retry-After` when present and
+ * sane, otherwise exponential backoff with jitter.
+ */
+export function retryDelayMs(
+  retryAfterRaw: string | null,
+  attempt: number,
+  backoffBaseMs: number,
+): number {
+  const retryAfter = Number(retryAfterRaw ?? '');
+  if (Number.isFinite(retryAfter) && retryAfter > 0) {
+    return Math.min(retryAfter * 1000, RETRY_AFTER_CAP_MS);
+  }
+  return backoffBaseMs * 2 ** attempt + Math.floor(Math.random() * 500);
 }
 
 const lastCallAt = new Map<string, number>();
@@ -156,10 +180,7 @@ export async function safeFetch(
       }
 
       if (response.status === 429 || response.status >= 500) {
-        const retryAfter = Number(response.headers.get('retry-after') ?? '');
-        const backoff = Number.isFinite(retryAfter) && retryAfter > 0
-          ? Math.min(retryAfter * 1000, 30_000)
-          : backoffBaseMs * 2 ** attempt + Math.floor(Math.random() * 500);
+        const backoff = retryDelayMs(response.headers.get('retry-after'), attempt, backoffBaseMs);
         if (attempt++ < retries) {
           await sleep(backoff);
           continue;
