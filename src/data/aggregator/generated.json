@@ -1,5 +1,7 @@
 {
-  "generated_at": "2026-12-02T04:08:00.380Z",
+  "generated_at": "2026-12-03T02:14:41.092Z",
   "base": "https://jobs-5jd.pages.dev",
-  "failures": []
+  "failures": [
+    "/api/jobs: fetch failed"
+  ]
 }
